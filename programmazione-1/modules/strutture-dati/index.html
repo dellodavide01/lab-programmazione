@@ -361,14 +361,191 @@
     const stackContainer = document.getElementById('stackContainer');
     const stackLog = document.getElementById('stackLog');
     const stackInput = document.getElementById('stackInput');
-
-    function renderStack() {
+function renderStack() {
       stackContainer.innerHTML = '';
       if (stack.length === 0) {
         stackContainer.innerHTML = '<div class="empty-slot" style="text-align:center;">(pila vuota)</div>';
         return;
       }
+      stack.forEach((val, idx) => {
+        const div = document.createElement('div');
+        const isTop = idx === stack.length - 1;
+        div.className = 'node' + (isTop ? ' top-node' : '');
+        div.innerHTML = `${val}${isTop ? '<span class="badge">TOP</span>' : ''}`;
+        stackContainer.appendChild(div);
+      });
+    }
+
+    document.getElementById('pushBtn').onclick = () => {
+      const val = stackInput.value.trim();
+      if (!val) { stackLog.textContent = 'Inserisci un valore prima di fare push.'; return; }
+      stack.push(val);
+      stackInput.value = '';
+      stackLog.textContent = `push("${val}") -> dimensione attuale: ${stack.length}`;
       renderStack();
+    };
+    document.getElementById('popBtn').onclick = () => {
+      if (stack.length === 0) { stackLog.textContent = 'Errore: pila vuota (underflow).'; return; }
+      const val = stack.pop();
+      stackLog.textContent = `pop() -> rimosso "${val}". Dimensione attuale: ${stack.length}`;
+      renderStack();
+    };
+    document.getElementById('peekBtn').onclick = () => {
+      if (stack.length === 0) { stackLog.textContent = 'Pila vuota: nessun elemento in cima.'; return; }
+      stackLog.textContent = `peek() -> in cima c'è "${stack[stack.length - 1]}"`;
+    };
+    document.getElementById('stackClearBtn').onclick = () => {
+      stack.length = 0;
+      stackLog.textContent = 'Pila svuotata.';
+      renderStack();
+    };
+    stackInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pushBtn').click(); });
+
+    // ---------------- QUEUE ----------------
+    const queue = ['A', 'B'];
+    const queueStage = document.getElementById('queueStage');
+    const queueLog = document.getElementById('queueLog');
+    const queueInput = document.getElementById('queueInput');
+
+    function renderQueue() {
+      queueStage.innerHTML = '';
+      if (queue.length === 0) {
+        queueStage.innerHTML = '<div class="empty-slot">(coda vuota)</div>';
+        return;
+      }
+      queue.forEach((val, idx) => {
+        const div = document.createElement('div');
+        const isFront = idx === 0;
+        const isRear = idx === queue.length - 1;
+        div.className = 'node queue-node' + (isFront ? ' top-node' : '');
+        let label = '';
+        if (isFront && isRear) label = 'FRONT / REAR';
+        else if (isFront) label = 'FRONT';
+        else if (isRear) label = 'REAR';
+        div.innerHTML = `${val}${label ? `<span class="badge">${label}</span>` : ''}`;
+        queueStage.appendChild(div);
+        if (idx < queue.length - 1) {
+          const arr = document.createElement('span');
+          arr.className = 'arrow';
+          arr.textContent = '→';
+          queueStage.appendChild(arr);
+        }
+      });
+    }
+
+    document.getElementById('enqBtn').onclick = () => {
+      const val = queueInput.value.trim();
+      if (!val) { queueLog.textContent = 'Inserisci un valore prima di fare enqueue.'; return; }
+      queue.push(val);
+      queueInput.value = '';
+      queueLog.textContent = `enqueue("${val}") -> dimensione attuale: ${queue.length}`;
+      renderQueue();
+    };
+    document.getElementById('deqBtn').onclick = () => {
+      if (queue.length === 0) { queueLog.textContent = 'Errore: coda vuota.'; return; }
+      const val = queue.shift();
+      queueLog.textContent = `dequeue() -> uscito "${val}". Dimensione attuale: ${queue.length}`;
+      renderQueue();
+    };
+    document.getElementById('frontBtn').onclick = () => {
+      if (queue.length === 0) { queueLog.textContent = 'Coda vuota.'; return; }
+      queueLog.textContent = `front() -> il prossimo ad uscire è "${queue[0]}"`;
+    };
+    document.getElementById('queueClearBtn').onclick = () => {
+      queue.length = 0;
+      queueLog.textContent = 'Coda svuotata.';
+      renderQueue();
+    };
+    queueInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('enqBtn').click(); });
+
+    // ---------------- HASH TABLE ----------------
+    let hashM = 7;
+    let buckets = Array.from({ length: hashM }, () => []);
+    const hashStage = document.getElementById('hashStage');
+    const hashLog = document.getElementById('hashLog');
+    const hashInput = document.getElementById('hashInput');
+    const hashSize = document.getElementById('hashSize');
+
+    function computeHash(key, m) {
+      if (/^-?\d+$/.test(key)) {
+        const num = parseInt(key, 10);
+        return { idx: ((num % m) + m) % m, detail: `${num} mod ${m}` };
+      }
+      let sum = 0;
+      for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
+      return { idx: sum % m, detail: `ascii_sum("${key}")=${sum} mod ${m}` };
+    }
+
+    function renderHash() {
+      hashStage.innerHTML = '';
+      buckets.forEach((chain, i) => {
+        const row = document.createElement('div');
+        row.className = 'bucket-row';
+        const idxEl = document.createElement('div');
+        idxEl.className = 'bucket-idx';
+        idxEl.textContent = `[${i}]`;
+        row.appendChild(idxEl);
+
+        if (chain.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'empty-slot';
+          empty.textContent = 'null';
+          row.appendChild(empty);
+        } else {
+          chain.forEach((item, j) => {
+            const arr = document.createElement('span');
+            arr.className = 'arrow';
+            arr.textContent = '→';
+            row.appendChild(arr);
+
+            const box = document.createElement('div');
+            box.className = 'chain-item' + (j > 0 ? ' collision' : '');
+            box.textContent = item;
+            row.appendChild(box);
+          });
+        }
+        hashStage.appendChild(row);
+      });
+    }
+
+    hashSize.onchange = () => {
+      hashM = parseInt(hashSize.value, 10);
+      buckets = Array.from({ length: hashM }, () => []);
+      hashLog.textContent = `Tabella ricreata con M = ${hashM} bucket.`;
+      renderHash();
+    };
+
+    document.getElementById('hashInsertBtn').onclick = () => {
+      const key = hashInput.value.trim();
+      if (!key) { hashLog.textContent = 'Inserisci una chiave.'; return; }
+      const { idx, detail } = computeHash(key, hashM);
+      const isCollision = buckets[idx].length > 0;
+      buckets[idx].push(key);
+      hashInput.value = '';
+      hashLog.textContent = `h("${key}") = ${detail} = ${idx}${isCollision ? ' [COLLISIONE risolta con chaining!]' : ''}`;
+      renderHash();
+    };
+
+    document.getElementById('hashSearchBtn').onclick = () => {
+      const key = hashInput.value.trim();
+      if (!key) { hashLog.textContent = 'Inserisci una chiave da cercare.'; return; }
+      const { idx, detail } = computeHash(key, hashM);
+      const pos = buckets[idx].indexOf(key);
+      if (pos !== -1) {
+        hashLog.textContent = `Trovata "${key}" nel bucket [${idx}] alla posizione ${pos} della lista (${detail}).`;
+      } else {
+        hashLog.textContent = `"${key}" non presente nel bucket [${idx}] (${detail}).`;
+      }
+    };
+
+    document.getElementById('hashClearBtn').onclick = () => {
+      buckets = Array.from({ length: hashM }, () => []);
+      hashLog.textContent = 'Tabella hash svuotata.';
+      renderHash();
+    };
+    hashInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('hashInsertBtn').click(); });
+
+    renderStack();
     renderQueue();
     renderHash();
   </script>
