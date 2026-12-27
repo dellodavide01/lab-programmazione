@@ -12,7 +12,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --link-blue: #1d4ed8;
       --link-glow: #60a5fa;
       --arrow-on: #ef4444;
       --ok: #10b981;
@@ -49,13 +48,13 @@
     .back-link:hover { text-decoration: underline; }
 
     main {
-      max-width: 1080px;
+      max-width: 1100px;
       width: 100%;
       margin: 0 auto;
       padding: 1.5rem;
       display: flex;
       flex-direction: column;
-      gap: 1.2rem;
+      gap: 1.15rem;
       flex: 1;
     }
 
@@ -68,156 +67,116 @@
 
     .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
 
-    /* Campo di gioco in stile Yu-Gi-Oh */
     .duel-field {
-      background: radial-gradient(circle at top, #172554 0%, #020617 70%);
+      background: radial-gradient(circle at top, #172554 0%, #020617 75%);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.5rem 1rem 1.8rem;
+      padding: 1.4rem 1rem 1.6rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
     }
 
     .zone-label {
       font-family: ui-monospace, monospace;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       letter-spacing: 0.08em;
       color: var(--muted);
       text-transform: uppercase;
     }
 
-    /* Carta Mostro Link (Puntatore a funzione) */
     .link-card {
-      width: 220px;
+      width: 100%;
+      max-width: 720px;
       background: linear-gradient(145deg, #1e3a8a, #0f172a);
       border: 2px solid var(--link-glow);
       border-radius: 10px;
-      padding: 0.75rem;
+      padding: 0.85rem 1rem;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
-      text-align: center;
-      position: relative;
     }
 
-    .link-card-title {
-      font-family: ui-monospace, monospace;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: #e0f2fe;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
-      padding-bottom: 0.35rem;
-      margin-bottom: 0.45rem;
-    }
-
-    .link-card-art {
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.65rem 0.5rem;
-      font-family: ui-monospace, monospace;
-      font-size: 0.85rem;
-      color: var(--warn);
-      margin-bottom: 0.45rem;
-    }
-
-    .link-card-meta {
+    .link-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.7rem;
       font-family: ui-monospace, monospace;
-      font-size: 0.74rem;
-      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #e0f2fe;
     }
 
-    /* Frecce Link SVG */
-    .arrows-svg {
-      width: 100%;
-      max-width: 680px;
-      height: 64px;
-      display: block;
-    }
-
-    .link-arrow-line {
-      stroke: #334155;
-      stroke-width: 5;
-      stroke-linecap: round;
-      transition: stroke 0.2s, filter 0.2s;
-    }
-    .link-arrow-line.active {
-      stroke: var(--arrow-on);
-      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
-    }
-
-    /* Zone Main Monster (Funzioni bersaglio) */
-    .fn-zones {
+    .slots-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      width: 100%;
-      max-width: 720px;
+      gap: 0.75rem;
     }
-    @media (max-width: 640px) {
-      .fn-zones { grid-template-columns: 1fr; }
+    @media (max-width: 680px) {
+      .slots-row { grid-template-columns: 1fr; }
     }
 
-    .fn-card {
-      background: #0f172a;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-    .fn-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .fn-card.linked {
-      border-color: var(--arrow-on);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
-      background: #1a1019;
-    }
-
-    .fn-addr {
-      font-family: ui-monospace, monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .fn-name {
-      font-family: ui-monospace, monospace;
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--accent);
-    }
-    .fn-card.linked .fn-name { color: #fca5a5; }
-
-    .fn-body {
-      font-family: ui-monospace, monospace;
-      font-size: 0.82rem;
-      color: #cbd5e1;
+    .slot-box {
       background: #020617;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .slot-box.firing {
+      border-color: var(--arrow-on);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
     }
 
-    .linked-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
+    .slot-title {
       font-family: ui-monospace, monospace;
-      color: var(--arrow-on);
-      text-transform: uppercase;
-      visibility: hidden;
+      font-size: 0.72rem;
+      color: var(--warn);
+      font-weight: 700;
     }
-    .fn-card.linked .linked-badge { visibility: visible; }
 
-    /* Controlli e Array */
+    select.slot-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.5rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chain-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .chain-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      color: #e2e8f0;
+    }
+    .chain-pill.firing {
+      border-color: var(--arrow-on);
+      color: #fecaca;
+      background: #450a0a;
+    }
+
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
       gap: 1rem;
     }
     @media (max-width: 780px) {
@@ -228,11 +187,11 @@
       display: flex;
       gap: 0.55rem;
       flex-wrap: wrap;
-      margin: 0.65rem 0;
+      margin: 0.7rem 0;
     }
 
     .cell {
-      min-width: 56px;
+      min-width: 58px;
       padding: 0.55rem 0.75rem;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -241,7 +200,6 @@
       font-weight: 700;
       font-size: 1.05rem;
       text-align: center;
-      color: var(--text);
       transition: transform 0.2s, border-color 0.2s, background 0.2s;
     }
     .cell.updated {
@@ -269,16 +227,13 @@
       cursor: pointer;
       font-size: 0.9rem;
     }
-    button.activate {
-      background: var(--arrow-on);
-      color: #fff;
-    }
+    button.activate { background: var(--arrow-on); color: #fff; }
     button.secondary {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    button.action:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .code-box {
       background: #020617;
@@ -286,18 +241,29 @@
       border-radius: 10px;
       padding: 0.85rem 1rem;
       font-family: ui-monospace, monospace;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       line-height: 1.55;
       color: #e2e8f0;
       white-space: pre-wrap;
+    }
+
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      margin-top: 0.6rem;
     }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Puntatori a Funzione — Mostri Link</h1>
-      <span style="color: var(--muted); font-size: 0.9rem;">La metafora di Yu-Gi-Oh! per capire puntatori a funzione e callback in C</span>
+      <h1>Puntatori a Funzione — Mostri LINK-3</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Array di puntatori a funzione (catena/pipeline di callback) in stile Yu-Gi-Oh!</span>
     </div>
     <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
   </header>
@@ -305,60 +271,36 @@
   <main>
     <div class="panel">
       <p class="desc">
-        <strong>Come funziona:</strong> un <em>puntatore a funzione</em> è come un <strong>Mostro Link</strong> nella Extra Monster Zone.
-        Non contiene il codice della funzione, ma <strong>punta all'indirizzo di memoria</strong> della carta-funzione collegata dalla sua freccia Link.
-        Clicca una delle 3 carte in basso per reindirizzare la freccia, poi premi <strong>Attiva Effetto!</strong> per applicarla all'array.
+        <strong>Extra Link / Catena di Puntatori:</strong> in C puoi creare un <em>array di puntatori a funzione</em>
+        (<code>int (*chain[3])(int)</code>). Scegli una funzione per ciascuna delle <strong>3 frecce Link</strong> e premi
+        <strong>Attiva Catena!</strong>: vedrai l'array trasformarsi in sequenza da Link-1 fino a Link-3.
       </p>
     </div>
 
-    <!-- CAMPO DI GIOCO -->
     <div class="duel-field">
-      <div class="zone-label">Extra Monster Zone — Puntatore a Funzione</div>
+      <div class="zone-label">Extra Monster Zone — Catena di Puntatori</div>
       <div class="link-card">
-        <div class="link-card-title">int (*op)(int)</div>
-        <div class="link-card-art" id="ptrTargetDisplay">op = 0x1040 (&amp;raddoppia)</div>
-        <div class="link-card-meta">
-          <span>[CALLBACK / LINK]</span>
-          <span>LINK-1</span>
+        <div class="link-head">
+          <span>int (*chain[3])(int)</span>
+          <span style="color:var(--accent);">LINK-3</span>
+        </div>
+        <div class="slots-row">
+          <div class="slot-box" id="slot-0">
+            <span class="slot-title">chain[0] — Freccia ↙</span>
+            <select class="slot-select" id="sel-0"></select>
+          </div>
+          <div class="slot-box" id="slot-1">
+            <span class="slot-title">chain[1] — Freccia ↓</span>
+            <select class="slot-select" id="sel-1"></select>
+          </div>
+          <div class="slot-box" id="slot-2">
+            <span class="slot-title">chain[2] — Freccia ↘</span>
+            <select class="slot-select" id="sel-2"></select>
+          </div>
         </div>
       </div>
 
-      <!-- FRECCE LINK -->
-      <svg class="arrows-svg" viewBox="0 0 680 64" preserveAspectRatio="none">
-        <line id="arrow-left" class="link-arrow-line active" x1="300" y1="2" x2="115" y2="60" />
-        <line id="arrow-center" class="link-arrow-line" x1="340" y1="2" x2="340" y2="60" />
-        <line id="arrow-right" class="link-arrow-line" x1="380" y1="2" x2="565" y2="60" />
-      </svg>
-
-      <div class="zone-label">Main Monster Zones — Funzioni in Memoria</div>
-      <div class="fn-zones">
-        <div class="fn-card linked" data-fn="double">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="fn-addr">0x1040</span>
-            <span class="linked-badge">● Linked</span>
-          </div>
-          <div class="fn-name">raddoppia(int x)</div>
-          <div class="fn-body">return x * 2;</div>
-        </div>
-
-        <div class="fn-card" data-fn="square">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="fn-addr">0x1080</span>
-            <span class="linked-badge">● Linked</span>
-          </div>
-          <div class="fn-name">quadrato(int x)</div>
-          <div class="fn-body">return x * x;</div>
-        </div>
-
-        <div class="fn-card" data-fn="negate">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="fn-addr">0x10C0</span>
-            <span class="linked-badge">● Linked</span>
-          </div>
-          <div class="fn-name">negativo(int x)</div>
-          <div class="fn-body">return -x;</div>
-        </div>
-      </div>
+      <div class="chain-preview" id="chainPreview"></div>
     </div>
 
     <div class="grid-2">
@@ -366,9 +308,10 @@
         <h3 style="font-size:0.98rem;color:var(--accent);">Array bersaglio</h3>
         <div class="array-row" id="arrayRow"></div>
         <div class="controls">
-          <button class="action activate" id="applyBtn">Attiva Effetto: applica(arr, op)</button>
-          <button class="action secondary" id="resetBtn">Reset [2, 5, -3, 8]</button>
+          <button class="action activate" id="applyBtn">Attiva Catena (LINK-3)</button>
+          <button class="action secondary" id="resetBtn">Reset [2, 3, -4, 5]</button>
         </div>
+        <div class="log" id="statusLog">Pronto. Imposta le 3 frecce Link e attiva la catena!</div>
       </div>
 
       <div class="panel">
@@ -380,18 +323,35 @@
 
   <script>
     const FUNCTIONS = {
-      double: { name: 'raddoppia', addr: '0x1040', arrow: 'arrow-left', run: x => x * 2 },
-      square: { name: 'quadrato',  addr: '0x1080', arrow: 'arrow-center', run: x => x * x },
-      negate: { name: 'negativo',  addr: '0x10C0', arrow: 'arrow-right', run: x => -x }
+      double: { name: 'raddoppia', addr: '0x1040', label: 'raddoppia (x * 2)', run: x => x * 2 },
+      addOne: { name: 'aggiungi1', addr: '0x1060', label: 'aggiungi1 (x + 1)', run: x => x + 1 },
+      square: { name: 'quadrato',  addr: '0x1080', label: 'quadrato (x * x)',  run: x => x * x },
+      negate: { name: 'negativo',  addr: '0x10C0', label: 'negativo (-x)',     run: x => -x },
+      nop:    { name: 'identita',  addr: '0x10E0', label: 'identita (x)',      run: x => x }
     };
 
-    const INITIAL = [2, 5, -3, 8];
+    const INITIAL = [2, 3, -4, 5];
     let arr = [...INITIAL];
-    let currentKey = 'double';
-
-    const ptrTargetDisplay = document.getElementById('ptrTargetDisplay');
+    const selects = [0, 1, 2].map(i => document.getElementById('sel-' + i));
+    const slots = [0, 1, 2].map(i => document.getElementById('slot-' + i));
+    const chainPreview = document.getElementById('chainPreview');
     const arrayRow = document.getElementById('arrayRow');
     const codePreview = document.getElementById('codePreview');
+    const statusLog = document.getElementById('statusLog');
+    const applyBtn = document.getElementById('applyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Popola le 3 tendine
+    selects.forEach((sel, idx) => {
+      Object.entries(FUNCTIONS).forEach(([key, f]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = f.label;
+        sel.appendChild(opt);
+      });
+      sel.value = ['double', 'addOne', 'square'][idx];
+      sel.addEventListener('change', updateView);
+    });
 
     function renderArray(updated = false) {
       arrayRow.innerHTML = '';
@@ -403,44 +363,57 @@
       });
     }
 
-    function updateLink() {
-      const f = FUNCTIONS[currentKey];
-      ptrTargetDisplay.textContent = `op = ${f.addr} (&${f.name})`;
+    function updateView(activeIdx = -1) {
+      const keys = selects.map(s => s.value);
+      const names = keys.map(k => '&' + FUNCTIONS[k].name);
 
-      document.querySelectorAll('.link-arrow-line').forEach(el => el.classList.remove('active'));
-      document.getElementById(f.arrow).classList.add('active');
+      slots.forEach((box, i) => box.classList.toggle('firing', i === activeIdx));
 
-      document.querySelectorAll('.fn-card').forEach(card => {
-        card.classList.toggle('linked', card.dataset.fn === currentKey);
-      });
+      chainPreview.innerHTML = keys.map((k, i) => {
+        const f = FUNCTIONS[k];
+        return `<span class="chain-pill${i === activeIdx ? ' firing' : ''}">[${i}] ${f.name} (${f.addr})</span>`;
+      }).join(' <span>→</span> ');
 
       codePreview.textContent =
-`int (*op)(int);      // Puntatore (Mostro Link)
-op = &${f.name};     // Indirizzo: ${f.addr}
+`int (*chain[3])(int) = {
+  ${names[0]},
+  ${names[1]},
+  ${names[2]}
+};
 
-// La chiamata resta IDENTICA:
-applica(arr, 4, op);`;
+for (int i = 0; i < 3; i++) {
+  applica(arr, 4, chain[i]);
+}`;
     }
 
-    document.querySelectorAll('.fn-card').forEach(card => {
-      card.addEventListener('click', () => {
-        currentKey = card.dataset.fn;
-        updateLink();
-      });
-    });
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    document.getElementById('applyBtn').onclick = () => {
-      const f = FUNCTIONS[currentKey];
-      arr = arr.map(f.run);
-      renderArray(true);
+    applyBtn.onclick = async () => {
+      applyBtn.disabled = true;
+      resetBtn.disabled = true;
+      for (let i = 0; i < 3; i++) {
+        const f = FUNCTIONS[selects[i].value];
+        updateView(i);
+        statusLog.textContent = `Chain Link ${i + 1}: esecuzione di chain[${i}] -> ${f.name} (${f.addr})...`;
+        await sleep(550);
+        arr = arr.map(f.run);
+        renderArray(true);
+        await sleep(450);
+      }
+      updateView(-1);
+      statusLog.textContent = 'Catena LINK-3 completata!';
+      applyBtn.disabled = false;
+      resetBtn.disabled = false;
     };
 
-    document.getElementById('resetBtn').onclick = () => {
+    resetBtn.onclick = () => {
       arr = [...INITIAL];
       renderArray(false);
+      updateView(-1);
+      statusLog.textContent = 'Array riportato a [2, 3, -4, 5].';
     };
 
-    updateLink();
+    updateView(-1);
     renderArray(false);
   </script>
 </body>
