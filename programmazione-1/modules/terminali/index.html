@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminali Multi-Paradigma — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .chips {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .chip {
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.6rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .terminal {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      height: 390px;
+      overflow: hidden;
+    }
+
+    .term-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    .term-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .term-clear:hover { color: var(--text); border-color: var(--accent); }
+
+    .term-output {
+      flex: 1;
+      padding: 0.9rem;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .line-in { color: #f8fafc; }
+    .line-out { color: var(--ok); }
+    .line-err { color: #f87171; }
+    .line-info { color: var(--muted); }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      background: #0f172a;
+    }
+
+    .prompt {
+      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .run-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .side-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      height: 390px;
+      overflow-y: auto;
+    }
+
+    .side-box h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, monospace;
+      font-size: 0.86rem;
+      background: var(--bg);
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .fact-item {
+      font-family: ui-monospace, monospace;
+      font-size: 0.84rem;
+      background: var(--bg);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Terminali Multi-Paradigma</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Imperativo, Funzionale (Scheme) e Logico (Prolog) isolati nel browser</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="imp">Imperativo (Stato &amp; Variabili)</button>
+      <button class="tab-btn" data-tab="func">Funzionale (Mini-Scheme)</button>
+      <button class="tab-btn" data-tab="log">Logico (Mini-Prolog)</button>
+    </div>
+
+    <!-- IMPERATIVO -->
+    <section id="tab-imp" class="tab-content active">
+      <div class="panel">
+        <p class="desc"><strong>Paradigma Imperativo:</strong> istruzioni sequenziali che modificano lo <strong>stato della memoria</strong>. Supporta assegnazioni (<code>x = 10</code>), espressioni aritmetiche e <code>print(x)</code>.</p>
+        <div class="chips" data-target="imp">
+          <button class="chip">x = 10</button>
+          <button class="chip">y = 5</button>
+          <button class="chip">x = x + y * 2</button>
+          <button class="chip">print(x)</button>
+          <button class="chip">z = (x - 4) / 2</button>
+        </div>
+      </div>
+      <div class="layout-grid">
+        <div class="terminal">
+          <div class="term-header">
+            <span>imperativo &gt; REPL</span>
+            <button class="term-clear" id="impClear">Pulisci</button>
+          </div>
+          <div class="term-output" id="impOut"><span class="line-info"># Pronto. Prova ad assegnare una variabile: x = 10</span>
+</div>
+          <div class="term-input-row">
+            <span class="prompt">&gt;&gt;&gt;</span>
+            <input class="term-input" id="impIn" placeholder="Scrivi istruzione e premi Invio..." autocomplete="off" />
+            <button class="run-btn" id="impRun">Esegui</button>
+          </div>
+        </div>
+        <aside class="side-box">
+          <h3>Memoria (Ambiente)</h3>
+          <div id="impMem" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FUNZIONALE -->
+    <section id="tab-func" class="tab-content">
+      <div class="panel">
+        <p class="desc"><strong>Paradigma Funzionale (Scheme/Lisp):</strong> notazione prefissa <code>(operatore arg1 arg2 ...)</code>. Supporta <code>+ - * /</code>, <code>define</code>, <code>list</code>, <code>car</code>, <code>cdr</code>, <code>cons</code> e <code>length</code>.</p>
+        <div class="chips" data-target="func">
+          <button class="chip">(+ 2 (* 3 4))</button>
+          <button class="chip">(define a 10)</button>
+          <button class="chip">(list 1 2 3 4)</button>
+          <button class="chip">(car (list 10 20 30))</button>
+          <button class="chip">(cdr (list 10 20 30))</button>
+          <button class="chip">(cons 0 (list 1 2))</button>
+        </div>
+      </div>
+      <div class="layout-grid">
+        <div class="terminal">
+          <div class="term-header">
+            <span>scheme &gt; REPL</span>
+            <button class="term-clear" id="funcClear">Pulisci</button>
+          </div>
+          <div class="term-output" id="funcOut"><span class="line-info">; Pronto. Prova un'espressione: (+ 1 2 3)</span>
+</div>
+          <div class="term-input-row">
+            <span class="prompt">λ&gt;</span>
+            <input class="term-input" id="funcIn" placeholder="Scrivi S-expression e premi Invio..." autocomplete="off" />
+            <button class="run-btn" id="funcRun">Valuta</button>
+          </div>
+        </div>
+        <aside class="side-box">
+          <h3>Definizioni (define)</h3>
+          <div id="funcEnv" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LOGICO -->
+    <section id="tab-log" class="tab-content">
+      <div class="panel">
+        <p class="desc"><strong>Paradigma Logico (Prolog):</strong> definisci fatti con il punto finale (es. <code>genitore(anna, marco).</code>) e interroga la base di conoscenza con query che usano variabili maiuscole (es. <code>genitore(mario, X).</code> oppure <code>nonno(mario, X).</code>).</p>
+        <div class="chips" data-target="log">
+          <button class="chip">genitore(mario, luca).</button>
+          <button class="chip">?- genitore(mario, X).</button>
+          <button class="chip">?- genitore(X, giulia).</button>
+          <button class="chip">?- nonno(mario, X).</button>
+          <button class="chip">?- fratello(luca, sara).</button>
+        </div>
+      </div>
+      <div class="layout-grid">
+        <div class="terminal">
+          <div class="term-header">
+            <span>prolog &gt; REPL</span>
+            <button class="term-clear" id="logClear">Pulisci</button>
+          </div>
+          <div class="term-output" id="logOut"><span class="line-info">% Base di conoscenza caricata. Usa ?- per fare query.</span>
+</div>
+          <div class="term-input-row">
+            <span class="prompt">?-</span>
+            <input class="term-input" id="logIn" placeholder="fatto(a, b). oppure ?- fatto(a, X)." autocomplete="off" />
+            <button class="run-btn" id="logRun">Query</button>
+          </div>
+        </div>
+        <aside class="side-box">
+          <h3>Base di Conoscenza</h3>
+          <div id="logKB" style="display:flex;flex-direction:column;gap:0.35rem;"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Gestione tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function appendLine(el, text, cls) {
+      const span = document.createElement('div');
+      span.className = cls;
+      span.textContent = text;
+      el.appendChild(span);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    // Chip rapidi
+    document.querySelectorAll('.chips').forEach(group => {
+      const target = group.dataset.target;
+      group.querySelectorAll('.chip').forEach(chip => {
+        chip.onclick = () => {
+          const input = document.getElementById(target + 'In');
+          input.value = chip.textContent;
+          input.focus();
+        };
+      });
+    });
+
+    // ================= 1. IMPERATIVO =================
+    const impEnv = { x: 0 };
+    const impOut = document.getElementById('impOut');
+    const impIn = document.getElementById('impIn');
+    const impMem = document.getElementById('impMem');
+
+    function renderImpMem() {
+      impMem.innerHTML = '';
+      const keys = Object.keys(impEnv);
+      if (!keys.length) {
+        impMem.innerHTML = '<div class="line-info">(vuota)</div>';
+        return;
+      }
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'kv-item';
+        div.innerHTML = `<span>${k}</span><span style="color:var(--ok);">${impEnv[k]}</span>`;
+        impMem.appendChild(div);
+      });
+    }
+
+    function evalImpExpr(expr) {
+      const replaced = expr.replace(/\b([a-zA-Z_]\w*)\b/g, name => {
+        if (!(name in impEnv)) throw new Error(`Variabile "${name}" non definita`);
+        return impEnv[name];
+      });
+      if (!/^[\d\s+\-*/().]+$/.test(replaced)) {
+        throw new Error('Espressione non supportata');
+      }
+      return Function('"use strict"; return (' + replaced + ');')();
+    }
+
+    function runImp() {
+      const code = impIn.value.trim();
+      if (!code) return;
+      impIn.value = '';
+      appendLine(impOut, '>>> ' + code, 'line-in');
+      try {
+        const printMatch = code.match(/^print\((.+)\)$/);
+        if (printMatch) {
+          const val = evalImpExpr(printMatch[1]);
+          appendLine(impOut, String(val), 'line-out');
+          return;
+        }
+        const assignMatch = code.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (assignMatch) {
+          const [, name, expr] = assignMatch;
+          const val = evalImpExpr(expr);
+          impEnv[name] = val;
+          renderImpMem();
+          appendLine(impOut, `${name} ← ${val}`, 'line-out');
+          return;
+        }
+        const val = evalImpExpr(code);
+        appendLine(impOut, String(val), 'line-out');
+      } catch (e) {
+        appendLine(impOut, 'Errore: ' + e.message, 'line-err');
+      }
+    }
+
+    document.getElementById('impRun').onclick = runImp;
+    document.getElementById('impClear').onclick = () => { impOut.innerHTML = ''; };
+    impIn.addEventListener('keydown', e => { if (e.key === 'Enter') runImp(); });
+    renderImpMem();
+
+    // ================= 2. FUNZIONALE (Mini-Scheme) =================
+    const funcEnv = {};
+    const funcOut = document.getElementById('funcOut');
+    const funcIn = document.getElementById('funcIn');
+    const funcEnvBox = document.getElementById('funcEnv');
+
+    function renderFuncEnv() {
+      funcEnvBox.innerHTML = '';
+      const keys = Object.keys(funcEnv);
+      if (!keys.length) {
+        funcEnvBox.innerHTML = '<div class="line-info">(nessuna define)</div>';
+        return;
+      }
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.className = 'kv-item';
+        div.innerHTML = `<span>${k}</span><span style="color:var(--ok);">${formatScheme(funcEnv[k])}</span>`;
+        funcEnvBox.appendChild(div);
+      });
+    }
+
+    function tokenizeScheme(str) {
+      return str.replace(/\(/g, ' ( ').replace(/\)/g, ' ) ').trim().split(/\s+/).filter(Boolean);
+    }
+
+    function parseScheme(tokens) {
+      if (tokens.length === 0) throw new Error('Espressione incompleta');
+      const tok = tokens.shift();
+      if (tok === '(') {
+        const list = [];
+        while (tokens[0] !== ')') {
+          if (tokens.length === 0) throw new Error('Parentesi ")" mancante');
+          list.push(parseScheme(tokens));
+        }
+        tokens.shift();
+        return list;
+      }
+      if (tok === ')') throw new Error('Parentesi ")" inattesa');
+      if (!Number.isNaN(Number(tok))) return Number(tok);
+      return tok;
+    }
+
+    function formatScheme(val) {
+      if (Array.isArray(val)) return '(' + val.map(formatScheme).join(' ') + ')';
+      return String(val);
+    }
+
+    function evalScheme(expr) {
+      if (typeof expr === 'number') return expr;
+      if (typeof expr === 'string') {
+        if (expr in funcEnv) return funcEnv[expr];
+        throw new Error(`Simbolo "${expr}" non definito`);
+      }
+      if (!Array.isArray(expr) || expr.length === 0) return expr;
+      const [op, ...args] = expr;
+      if (op === 'define') {
+        if (args.length !== 2 || typeof args[0] !== 'string') throw new Error('Usa: (define nome valore)');
+        const val = evalScheme(args[1]);
+        funcEnv[args[0]] = val;
+        renderFuncEnv();
+        return val;
+      }
+      const vals = args.map(evalScheme);
+      switch (op) {
+        case '+': return vals.reduce((a, b) => a + b, 0);
+        case '-': return vals.length === 1 ? -vals[0] : vals.reduce((a, b) => a - b);
+        case '*': return vals.reduce((a, b) => a * b, 1);
+        case '/': return vals.reduce((a, b) => a / b);
+        case 'list': return vals;
+        case 'car': if (!Array.isArray(vals[0]) || !vals[0].length) throw new Error('car richiede lista non vuota'); return vals[0][0];
+        case 'cdr': if (!Array.isArray(vals[0])) throw new Error('cdr richiede una lista'); return vals[0].slice(1);
+        case 'cons': if (!Array.isArray(vals[1])) throw new Error('cons richiede lista come 2° argomento'); return [vals[0], ...vals[1]];
+        case 'length': if (!Array.isArray(vals[0])) throw new Error('length richiede una lista'); return vals[0].length;
+        default: throw new Error(`Operatore "${op}" non supportato`);
+      }
+    }
+
+    function runFunc() {
+      const code = funcIn.value.trim();
+      if (!code) return;
+      funcIn.value = '';
+      appendLine(funcOut, 'λ> ' + code, 'line-in');
+      try {
+        const tokens = tokenizeScheme(code);
+        const ast = parseScheme(tokens);
+        if (tokens.length > 0) throw new Error('Token extra non attesi');
+        const res = evalScheme(ast);
+        appendLine(funcOut, '=> ' + formatScheme(res), 'line-out');
+      } catch (e) {
+        appendLine(funcOut, 'Errore: ' + e.message, 'line-err');
+      }
+    }
+
+    document.getElementById('funcRun').onclick = runFunc;
+    document.getElementById('funcClear').onclick = () => { funcOut.innerHTML = ''; };
+    funcIn.addEventListener('keydown', e => { if (e.key === 'Enter') runFunc(); });
+    renderFuncEnv();
+
+    // ================= 3. LOGICO (Mini-Prolog) =================
+    const facts = [
+      { pred: 'genitore', args: ['mario', 'luca'] },
+      { pred: 'genitore', args: ['mario', 'sara'] },
+      { pred: 'genitore', args: ['luca', 'giulia'] },
+      { pred: 'genitore', args: ['sara', 'paolo'] }
+    ];
+    const logOut = document.getElementById('logOut');
+    const logIn = document.getElementById('logIn');
+    const logKB = document.getElementById('logKB');
+
+    function renderKB() {
+      logKB.innerHTML = '';
+      facts.forEach(f => {
+        const d = document.createElement('div');
+        d.className = 'fact-item';
+        d.textContent = `${f.pred}(${f.args.join(', ')}).`;
+        logKB.appendChild(d);
+      });
+      const r1 = document.createElement('div');
+      r1.className = 'fact-item';
+      r1.style.color = 'var(--accent)';
+      r1.textContent = 'nonno(X, Z) :- genitore(X, Y), genitore(Y, Z).';
+      const r2 = document.createElement('div');
+      r2.className = 'fact-item';
+      r2.style.color = 'var(--accent)';
+      r2.textContent = 'fratello(X, Y) :- genitore(P, X), genitore(P, Y), X \\= Y.';
+      logKB.appendChild(r1);
+      logKB.appendChild(r2);
+    }
+
+    function parseTerm(str) {
+      const m = str.trim().replace(/\.$/, '').match(/^([a-z_]\w*)\(([^)]+)\)$/);
+      if (!m) return null;
+      return { pred: m[1], args: m[2].split(',').map(s => s.trim()) };
+    }
+
+    function isVar(t) { return /^[A-Z_]\w*$/.test(t); }
+
+    function matchFacts(pred, args) {
+      const sols = [];
+      facts.forEach(f => {
+        if (f.pred !== pred || f.args.length !== args.length) return;
+        const bind = {};
+        let ok = true;
+        for (let i = 0; i < args.length; i++) {
+          const q = args[i], v = f.args[i];
+          if (isVar(q)) {
+            if (q in bind && bind[q] !== v) { ok = false; break; }
+            bind[q] = v;
+          } else if (q !== v) { ok = false; break; }
+        }
+        if (ok) sols.push(bind);
+      });
+      return sols;
+    }
+
+    function solveProlog(q) {
+      if (q.pred === 'nonno' && q.args.length === 2) {
+        const [X, Z] = q.args;
+        const sols = [];
+        const p1 = matchFacts('genitore', [X, '_Y']);
+        p1.forEach(b1 => {
+          const yVal = b1._Y;
+          const xVal = isVar(X) ? b1[X] : X;
+          const p2 = matchFacts('genitore', [yVal, Z]);
+          p2.forEach(b2 => {
+            const bind = {};
+            if (isVar(X)) bind[X] = xVal;
+            if (isVar(Z)) bind[Z] = b2[Z];
+            sols.push(bind);
+          });
+        });
+        return sols;
+      }
+      if (q.pred === 'fratello' && q.args.length === 2) {
+        const [X, Y] = q.args;
+        const sols = [];
+        const p1 = matchFacts('genitore', ['_P', X]);
+        p1.forEach(b1 => {
+          const pVal = b1._P;
+          const xVal = isVar(X) ? b1[X] : X;
+          const p2 = matchFacts('genitore', [pVal, Y]);
+          p2.forEach(b2 => {
+            const yVal = isVar(Y) ? b2[Y] : Y;
+            if (xVal === yVal) return;
+            const bind = {};
+            if (isVar(X)) bind[X] = xVal;
+            if (isVar(Y)) bind[Y] = yVal;
+            sols.push(bind);
+          });
+        });
+        return sols;
+      }
+      return matchFacts(q.pred, q.args);
+    }
+
+    function runLog() {
+      const raw = logIn.value.trim();
+      if (!raw) return;
+      logIn.value = '';
+      appendLine(logOut, raw, 'line-in');
+
+      const isQuery = raw.startsWith('?-');
+      const body = isQuery ? raw.slice(2).trim() : raw;
+      const term = parseTerm(body);
+      if (!term) {
+        appendLine(logOut, 'Sintassi non valida. Usa es: genitore(mario, X).', 'line-err');
+        return;
+      }
+
+      if (!isQuery) {
+        if (term.args.some(isVar)) {
+          appendLine(logOut, 'I fatti non possono contenere variabili maiuscole.', 'line-err');
+          return;
+        }
+        const exists = facts.some(f => f.pred === term.pred && f.args.join(',') === term.args.join(','));
+        if (!exists) { facts.push(term); renderKB(); }
+        appendLine(logOut, 'true. (fatto aggiunto)', 'line-out');
+        return;
+      }
+
+      const sols = solveProlog(term);
+      if (sols.length === 0) {
+        appendLine(logOut, 'false.', 'line-err');
+        return;
+      }
+      sols.forEach(bind => {
+        const entries = Object.entries(bind);
+        if (entries.length === 0) appendLine(logOut, 'true.', 'line-out');
+        else appendLine(logOut, entries.map(([k, v]) => `${k} = ${v}`).join(', '), 'line-out');
+      });
+    }
+
+    document.getElementById('logRun').onclick = runLog;
+    document.getElementById('logClear').onclick = () => { logOut.innerHTML = ''; };
+    logIn.addEventListener('keydown', e => { if (e.key === 'Enter') runLog(); });
+    renderKB();
+  </script>
+</body>
+</html>
