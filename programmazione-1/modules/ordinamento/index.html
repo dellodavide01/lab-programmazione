@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algoritmi di Ordinamento — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+    }
+
+    label.slider-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-family: ui-monospace, monospace;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+    button.action {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ok {
+      background: #064e3b;
+      color: #d1fae5;
+      border: 1px solid var(--ok);
+    }
+    button.danger {
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid var(--err);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.action:hover:not(:disabled) { opacity: 0.9; }
+
+    .stats-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .stat strong { color: var(--accent); }
+
+    .bars-stage {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 330px;
+      padding: 1.5rem 1rem 0.75rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .bar {
+      flex: 1;
+      max-width: 44px;
+      background: var(--accent);
+      border-radius: 5px 5px 0 0;
+      position: relative;
+      transition: height 0.08s linear, background-color 0.08s linear;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .bar.compare { background: var(--warn); }
+    .bar.swap { background: var(--err); }
+    .bar.pivot { background: var(--purple); }
+    .bar.sorted { background: var(--ok); }
+
+    .bar-val {
+      position: absolute;
+      top: -19px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Algoritmi di Ordinamento</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Visualizzazione passo-passo di Bubble, Selection, Insertion, Merge e Quick Sort</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc" id="algoInfo">Scegli un algoritmo, genera un array casuale (o inserisci i tuoi numeri separati da virgola) e osserva confronti, scambi e crescita della porzione ordinata.</p>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div class="controls">
+        <div class="group">
+          <select id="algoSelect">
+            <option value="bubble">Bubble Sort — O(n²)</option>
+            <option value="selection">Selection Sort — O(n²)</option>
+            <option value="insertion">Insertion Sort — O(n²)</option>
+            <option value="merge">Merge Sort — O(n log n)</option>
+            <option value="quick">Quick Sort — O(n log n)</option>
+          </select>
+          <button class="action ok" id="startBtn">Ordina</button>
+          <button class="action danger" id="stopBtn" disabled>Ferma</button>
+          <button class="action secondary" id="shuffleBtn">Casuale</button>
+        </div>
+        <div class="group">
+          <label class="slider-lbl">
+            n=<span id="sizeVal">20</span>
+            <input type="range" id="sizeSlider" min="6" max="36" value="20" />
+          </label>
+          <label class="slider-lbl">
+            Velocità
+            <input type="range" id="speedSlider" min="1" max="100" value="65" />
+          </label>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="group" style="flex:1;">
+          <input type="text" id="customInput" placeholder="Es: 42, 17, 9, 55, 23, 8" style="flex:1;min-width:200px;" />
+          <button class="action secondary" id="applyCustomBtn">Usa array</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat">Confronti: <strong id="cmpCount">0</strong></div>
+          <div class="stat">Scambi / Scritture: <strong id="swapCount">0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bars-stage" id="barsStage"></div>
+
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--accent)"></span>Non ordinato</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--warn)"></span>Confronto</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--err)"></span>Scambio / Scrittura</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--purple)"></span>Pivot (Quick Sort)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--ok)"></span>Ordinato</span>
+      </div>
+      <div class="log" id="statusLog">Pronto. Premi "Ordina" per iniziare!</div>
+    </div>
+  </main>
+
+  <script>
+    const INFO = {
+      bubble: 'Bubble Sort — O(n²): confronta coppie adiacenti e sposta l’elemento più grande verso destra a ogni passata.',
+      selection: 'Selection Sort — O(n²): cerca il minimo nella parte non ordinata e lo porta in testa con un solo scambio per passata.',
+      insertion: 'Insertion Sort — O(n²): prende un elemento alla volta e lo inserisce nella posizione corretta dentro la parte già ordinata.',
+      merge: 'Merge Sort — O(n log n): approccio divide-et-impera; divide l’array a metà e fonde le sotto-sequenze ordinate.',
+      quick: 'Quick Sort — O(n log n) medio: sceglie un pivot, partiziona gli elementi in minori/maggiori e ricorre sulle due parti.'
+    };
+
+    const barsStage = document.getElementById('barsStage');
+    const algoSelect = document.getElementById('algoSelect');
+    const algoInfo = document.getElementById('algoInfo');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeVal = document.getElementById('sizeVal');
+    const speedSlider = document.getElementById('speedSlider');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const customInput = document.getElementById('customInput');
+    const applyCustomBtn = document.getElementById('applyCustomBtn');
+    const cmpCountEl = document.getElementById('cmpCount');
+    const swapCountEl = document.getElementById('swapCount');
+    const statusLog = document.getElementById('statusLog');
+
+    let arr = [];
+    let running = false;
+    let cancelFlag = false;
+    let cmpCount = 0;
+    let swapCount = 0;
+
+    function getDelay() {
+      const s = parseInt(speedSlider.value, 10);
+      return Math.max(8, Math.round(320 - s * 3.1));
+    }
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function resetStats() {
+      cmpCount = 0;
+      swapCount = 0;
+      cmpCountEl.textContent = '0';
+      swapCountEl.textContent = '0';
+    }
+
+    function bumpCmp() { cmpCount++; cmpCountEl.textContent = cmpCount; }
+    function bumpSwap() { swapCount++; swapCountEl.textContent = swapCount; }
+
+    function renderBars(highlights = {}) {
+      barsStage.innerHTML = '';
+      const maxVal = Math.max(...arr, 1);
+      const showNums = arr.length <= 26;
+      arr.forEach((v, i) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (highlights[i] ? ' ' + highlights[i] : '');
+        const pct = Math.max(8, (v / maxVal) * 92);
+        bar.style.height = pct + '%';
+        if (showNums) {
+          const span = document.createElement('span');
+          span.className = 'bar-val';
+          span.textContent = v;
+          bar.appendChild(span);
+        }
+        barsStage.appendChild(bar);
+      });
+    }
+
+    function generateArray() {
+      const n = parseInt(sizeSlider.value, 10);
+      sizeVal.textContent = n;
+      arr = Array.from({ length: n }, () => Math.floor(Math.random() * 90) + 10);
+      resetStats();
+      renderBars();
+      statusLog.textContent = `Generato array casuale di ${n} elementi.`;
+    }
+
+    function setControls(isRunning) {
+      running = isRunning;
+      startBtn.disabled = isRunning;
+      shuffleBtn.disabled = isRunning;
+      sizeSlider.disabled = isRunning;
+      algoSelect.disabled = isRunning;
+      applyCustomBtn.disabled = isRunning;
+      stopBtn.disabled = !isRunning;
+    }
+
+    async function bubbleSort() {
+      const n = arr.length;
+      const sorted = {};
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+          if (cancelFlag) return;
+          bumpCmp();
+          renderBars({ ...sorted, [j]: 'compare', [j + 1]: 'compare' });
+          await sleep(getDelay());
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+            bumpSwap();
+            renderBars({ ...sorted, [j]: 'swap', [j + 1]: 'swap' });
+            await sleep(getDelay());
+          }
+        }
+        sorted[n - 1 - i] = 'sorted';
+      }
+      sorted[0] = 'sorted';
+      renderBars(sorted);
+    }
+
+    async function selectionSort() {
+      const n = arr.length;
+      const sorted = {};
+      for (let i = 0; i < n; i++) {
+        let minIdx = i;
+        for (let j = i + 1; j < n; j++) {
+          if (cancelFlag) return;
+          bumpCmp();
+          renderBars({ ...sorted, [minIdx]: 'pivot', [j]: 'compare' });
+          await sleep(getDelay());
+          if (arr[j] < arr[minIdx]) minIdx = j;
+        }
+        if (minIdx !== i) {
+          [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+          bumpSwap();
+          renderBars({ ...sorted, [i]: 'swap', [minIdx]: 'swap' });
+          await sleep(getDelay());
+        }
+        sorted[i] = 'sorted';
+      }
+      renderBars(sorted);
+    }
+
+    async function insertionSort() {
+      const n = arr.length;
+      for (let i = 1; i < n; i++) {
+        const key = arr[i];
+        let j = i - 1;
+        while (j >= 0) {
+          if (cancelFlag) return;
+          bumpCmp();
+          renderBars({ [j]: 'compare', [j + 1]: 'pivot' });
+          await sleep(getDelay());
+          if (arr[j] > key) {
+            arr[j + 1] = arr[j];
+            bumpSwap();
+            renderBars({ [j]: 'swap', [j + 1]: 'swap' });
+            await sleep(getDelay());
+            j--;
+          } else break;
+        }
+        arr[j + 1] = key;
+      }
+      const allSorted = Object.fromEntries(arr.map((_, idx) => [idx, 'sorted']));
+      renderBars(allSorted);
+    }
+
+    async function mergeSort(l = 0, r = arr.length - 1) {
+      if (cancelFlag || l >= r) return;
+      const m = Math.floor((l + r) / 2);
+      await mergeSort(l, m);
+      await mergeSort(m + 1, r);
+      const left = arr.slice(l, m + 1);
+      const right = arr.slice(m + 1, r + 1);
+      let i = 0, j = 0, k = l;
+      while (i < left.length && j < right.length) {
+        if (cancelFlag) return;
+        bumpCmp();
+        renderBars({ [k]: 'compare' });
+        await sleep(getDelay());
+        if (left[i] <= right[j]) arr[k++] = left[i++];
+        else arr[k++] = right[j++];
+        bumpSwap();
+        renderBars({ [k - 1]: 'swap' });
+        await sleep(getDelay());
+      }
+      while (i < left.length) {
+        if (cancelFlag) return;
+        arr[k++] = left[i++];
+        bumpSwap();
+        renderBars({ [k - 1]: 'swap' });
+        await sleep(getDelay());
+      }
+      while (j < right.length) {
+        if (cancelFlag) return;
+        arr[k++] = right[j++];
+        bumpSwap();
+        renderBars({ [k - 1]: 'swap' });
+        await sleep(getDelay());
+      }
+    }
+
+    async function quickSort(low = 0, high = arr.length - 1) {
+      if (cancelFlag || low >= high) return;
+      const p = await partition(low, high);
+      if (cancelFlag) return;
+      await quickSort(low, p - 1);
+      await quickSort(p + 1, high);
+    }
+
+    async function partition(low, high) {
+      const pivotVal = arr[high];
+      let i = low - 1;
+      for (let j = low; j < high; j++) {
+        if (cancelFlag) return low;
+        bumpCmp();
+        renderBars({ [high]: 'pivot', [j]: 'compare', ...(i >= low ? { [i]: 'swap' } : {}) });
+        await sleep(getDelay());
+        if (arr[j] < pivotVal) {
+          i++;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          bumpSwap();
+          renderBars({ [high]: 'pivot', [i]: 'swap', [j]: 'swap' });
+          await sleep(getDelay());
+        }
+      }
+      [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+      bumpSwap();
+      renderBars({ [i + 1]: 'swap', [high]: 'swap' });
+      await sleep(getDelay());
+      return i + 1;
+    }
+
+    algoSelect.onchange = () => { algoInfo.textContent = INFO[algoSelect.value]; };
+    sizeSlider.oninput = generateArray;
+    shuffleBtn.onclick = generateArray;
+
+    applyCustomBtn.onclick = () => {
+      const nums = customInput.value
+        .split(/[,\s]+/)
+        .map(s => parseInt(s.trim(), 10))
+        .filter(v => !Number.isNaN(v) && v > 0);
+      if (nums.length < 2) {
+        statusLog.textContent = 'Inserisci almeno 2 numeri positivi separati da virgola.';
+        return;
+      }
+      arr = nums.slice(0, 36);
+      sizeSlider.value = Math.max(6, Math.min(36, arr.length));
+      sizeVal.textContent = arr.length;
+      resetStats();
+      renderBars();
+      statusLog.textContent = `Caricato array personalizzato di ${arr.length} elementi.`;
+    };
+
+    startBtn.onclick = async () => {
+      if (running) return;
+      cancelFlag = false;
+      resetStats();
+      setControls(true);
+      const algo = algoSelect.value;
+      statusLog.textContent = `Esecuzione ${algo.toUpperCase()} SORT in corso...`;
+      if (algo === 'bubble') await bubbleSort();
+      else if (algo === 'selection') await selectionSort();
+      else if (algo === 'insertion') await insertionSort();
+      else if (algo === 'merge') await mergeSort();
+      else if (algo === 'quick') await quickSort();
+
+      if (!cancelFlag) {
+        const allSorted = Object.fromEntries(arr.map((_, idx) => [idx, 'sorted']));
+        renderBars(allSorted);
+        statusLog.textContent = `Ordinamento completato! Confronti: ${cmpCount}, Scambi/Scritture: ${swapCount}.`;
+      } else {
+        renderBars();
+        statusLog.textContent = 'Ordinamento interrotto.';
+      }
+      setControls(false);
+    };
+
+    stopBtn.onclick = () => { cancelFlag = true; };
+
+    algoInfo.textContent = INFO[algoSelect.value];
+    generateArray();
+  </script>
+</body>
+</html>
