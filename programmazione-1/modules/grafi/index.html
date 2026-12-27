@@ -1,190 +1,531 @@
-function renderStack() {
-      stackContainer.innerHTML = '';
-      if (stack.length === 0) {
-        stackContainer.innerHTML = '<div class="empty-slot" style="text-align:center;">(pila vuota)</div>';
-        return;
-      }
-      stack.forEach((val, idx) => {
-        const div = document.createElement('div');
-        const isTop = idx === stack.length - 1;
-        div.className = 'node' + (isTop ? ' top-node' : '');
-        div.innerHTML = `${val}${isTop ? '<span class="badge">TOP</span>' : ''}`;
-        stackContainer.appendChild(div);
-      });
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alberi e Grafi — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
     }
 
-    document.getElementById('pushBtn').onclick = () => {
-      const val = stackInput.value.trim();
-      if (!val) { stackLog.textContent = 'Inserisci un valore prima di fare push.'; return; }
-      stack.push(val);
-      stackInput.value = '';
-      stackLog.textContent = `push("${val}") -> dimensione attuale: ${stack.length}`;
-      renderStack();
-    };
-    document.getElementById('popBtn').onclick = () => {
-      if (stack.length === 0) { stackLog.textContent = 'Errore: pila vuota (underflow).'; return; }
-      const val = stack.pop();
-      stackLog.textContent = `pop() -> rimosso "${val}". Dimensione attuale: ${stack.length}`;
-      renderStack();
-    };
-    document.getElementById('peekBtn').onclick = () => {
-      if (stack.length === 0) { stackLog.textContent = 'Pila vuota: nessun elemento in cima.'; return; }
-      stackLog.textContent = `peek() -> in cima c'è "${stack[stack.length - 1]}"`;
-    };
-    document.getElementById('stackClearBtn').onclick = () => {
-      stack.length = 0;
-      stackLog.textContent = 'Pila svuotata.';
-      renderStack();
-    };
-    stackInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pushBtn').click(); });
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    // ---------------- QUEUE ----------------
-    const queue = ['A', 'B'];
-    const queueStage = document.getElementById('queueStage');
-    const queueLog = document.getElementById('queueLog');
-    const queueInput = document.getElementById('queueInput');
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-    function renderQueue() {
-      queueStage.innerHTML = '';
-      if (queue.length === 0) {
-        queueStage.innerHTML = '<div class="empty-slot">(coda vuota)</div>';
-        return;
-      }
-      queue.forEach((val, idx) => {
-        const div = document.createElement('div');
-        const isFront = idx === 0;
-        const isRear = idx === queue.length - 1;
-        div.className = 'node queue-node' + (isFront ? ' top-node' : '');
-        let label = '';
-        if (isFront && isRear) label = 'FRONT / REAR';
-        else if (isFront) label = 'FRONT';
-        else if (isRear) label = 'REAR';
-        div.innerHTML = `${val}${label ? `<span class="badge">${label}</span>` : ''}`;
-        queueStage.appendChild(div);
-        if (idx < queue.length - 1) {
-          const arr = document.createElement('span');
-          arr.className = 'arrow';
-          arr.textContent = '→';
-          queueStage.appendChild(arr);
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"], input[type="text"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      width: 120px;
+    }
+    select { width: auto; min-width: 90px; }
+
+    button.action {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ok {
+      background: #064e3b;
+      color: #d1fae5;
+      border: 1px solid var(--ok);
+    }
+    button.danger {
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid var(--err);
+    }
+    button.action:hover { opacity: 0.9; }
+
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      min-height: 2.5rem;
+    }
+
+    .stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 390px;
+      user-select: none;
+    }
+
+    .edge { stroke: #475569; stroke-width: 2.5; }
+    .edge.active { stroke: var(--warn); stroke-width: 3.5; }
+
+    .node-circle {
+      fill: var(--surface);
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      transition: fill 0.2s, stroke 0.2s;
+    }
+    .node-circle.visiting {
+      fill: var(--warn);
+      stroke: #fef3c7;
+    }
+    .node-circle.visited {
+      fill: #064e3b;
+      stroke: var(--ok);
+    }
+
+    .node-text {
+      fill: var(--text);
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 14px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Alberi e Grafi</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Costruzione e visite animate (BST, BFS, DFS, Pre/In/Post-order)</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bst">Albero Binario di Ricerca (BST)</button>
+      <button class="tab-btn" data-tab="graph">Grafo (BFS &amp; DFS)</button>
+    </div>
+
+    <!-- BST -->
+    <section id="tab-bst" class="tab-content active">
+      <div class="panel">
+        <p class="desc"><strong>BST:</strong> ogni nodo ha a sinistra valori minori e a destra valori maggiori. Inserisci numeri interi e avvia una visita animata per vedere l'ordine esatto di esplorazione.</p>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <input id="bstVal" type="number" placeholder="Numero" />
+          <button class="action" id="bstInsertBtn">Inserisci</button>
+          <button class="action secondary" id="bstSampleBtn">Esempio</button>
+          <button class="action danger" id="bstClearBtn">Svuota</button>
+          <span style="width: 1px; height: 24px; background: var(--border); margin: 0 0.25rem;"></span>
+          <button class="action ok" data-trav="pre">Pre-order</button>
+          <button class="action ok" data-trav="in">In-order</button>
+          <button class="action ok" data-trav="post">Post-order</button>
+          <button class="action ok" data-trav="bfs">BFS (livelli)</button>
+        </div>
+      </div>
+      <div id="bstLog" class="log">Albero pronto. Prova una visita o inserisci nuovi numeri!</div>
+      <div class="stage">
+        <svg id="bstSvg" viewBox="0 0 900 390"></svg>
+      </div>
+    </section>
+
+    <!-- GRAPH -->
+    <section id="tab-graph" class="tab-content">
+      <div class="panel">
+        <p class="desc"><strong>Grafo non orientato:</strong> usa il grafo d'esempio o clicca in uno spazio vuoto del riquadro per aggiungere nuovi nodi. Collega due nodi e avvia <strong>BFS</strong> (coda) o <strong>DFS</strong> (pila/ricorsione).</p>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <select id="edgeFrom"></select>
+          <span style="color: var(--muted);">—</span>
+          <select id="edgeTo"></select>
+          <button class="action" id="addEdgeBtn">Aggiungi arco</button>
+          <button class="action secondary" id="graphSampleBtn">Esempio</button>
+          <button class="action danger" id="graphClearBtn">Svuota</button>
+          <span style="width: 1px; height: 24px; background: var(--border); margin: 0 0.25rem;"></span>
+          <span style="color: var(--muted); font-size: 0.9rem;">Da:</span>
+          <select id="startNode"></select>
+          <button class="action ok" id="bfsBtn">BFS</button>
+          <button class="action ok" id="dfsBtn">DFS</button>
+        </div>
+      </div>
+      <div id="graphLog" class="log">Clicca nello sfondo nero per aggiungere un nodo, oppure avvia BFS/DFS.</div>
+      <div class="stage">
+        <svg id="graphSvg" viewBox="0 0 900 390" style="cursor: crosshair;"></svg>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let animTimers = [];
+    function clearTimers() { animTimers.forEach(t => clearTimeout(t)); animTimers = []; }
+    function makeSvg(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearTimers();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ================= BST =================
+    let root = null;
+    const bstSvg = document.getElementById('bstSvg');
+    const bstLog = document.getElementById('bstLog');
+    const bstVal = document.getElementById('bstVal');
+
+    function bstInsert(node, val) {
+      if (!node) return { val, left: null, right: null };
+      if (val < node.val) node.left = bstInsert(node.left, val);
+      else if (val > node.val) node.right = bstInsert(node.right, val);
+      return node;
+    }
+
+    function renderBST(activeVal = null, visitedSet = new Set()) {
+      bstSvg.innerHTML = '';
+      if (!root) return;
+      const edgesG = makeSvg('g');
+      const nodesG = makeSvg('g');
+
+      function draw(node, x, y, dx) {
+        if (!node) return;
+        if (node.left) {
+          const lx = x - dx, ly = y + 72;
+          edgesG.appendChild(makeSvg('line', { x1: x, y1: y, x2: lx, y2: ly, class: 'edge' }));
+          draw(node.left, lx, ly, Math.max(dx / 2, 34));
         }
-      });
-    }
-
-    document.getElementById('enqBtn').onclick = () => {
-      const val = queueInput.value.trim();
-      if (!val) { queueLog.textContent = 'Inserisci un valore prima di fare enqueue.'; return; }
-      queue.push(val);
-      queueInput.value = '';
-      queueLog.textContent = `enqueue("${val}") -> dimensione attuale: ${queue.length}`;
-      renderQueue();
-    };
-    document.getElementById('deqBtn').onclick = () => {
-      if (queue.length === 0) { queueLog.textContent = 'Errore: coda vuota.'; return; }
-      const val = queue.shift();
-      queueLog.textContent = `dequeue() -> uscito "${val}". Dimensione attuale: ${queue.length}`;
-      renderQueue();
-    };
-    document.getElementById('frontBtn').onclick = () => {
-      if (queue.length === 0) { queueLog.textContent = 'Coda vuota.'; return; }
-      queueLog.textContent = `front() -> il prossimo ad uscire è "${queue[0]}"`;
-    };
-    document.getElementById('queueClearBtn').onclick = () => {
-      queue.length = 0;
-      queueLog.textContent = 'Coda svuotata.';
-      renderQueue();
-    };
-    queueInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('enqBtn').click(); });
-
-    // ---------------- HASH TABLE ----------------
-    let hashM = 7;
-    let buckets = Array.from({ length: hashM }, () => []);
-    const hashStage = document.getElementById('hashStage');
-    const hashLog = document.getElementById('hashLog');
-    const hashInput = document.getElementById('hashInput');
-    const hashSize = document.getElementById('hashSize');
-
-    function computeHash(key, m) {
-      if (/^-?\d+$/.test(key)) {
-        const num = parseInt(key, 10);
-        return { idx: ((num % m) + m) % m, detail: `${num} mod ${m}` };
-      }
-      let sum = 0;
-      for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
-      return { idx: sum % m, detail: `ascii_sum("${key}")=${sum} mod ${m}` };
-    }
-
-    function renderHash() {
-      hashStage.innerHTML = '';
-      buckets.forEach((chain, i) => {
-        const row = document.createElement('div');
-        row.className = 'bucket-row';
-        const idxEl = document.createElement('div');
-        idxEl.className = 'bucket-idx';
-        idxEl.textContent = `[${i}]`;
-        row.appendChild(idxEl);
-
-        if (chain.length === 0) {
-          const empty = document.createElement('span');
-          empty.className = 'empty-slot';
-          empty.textContent = 'null';
-          row.appendChild(empty);
-        } else {
-          chain.forEach((item, j) => {
-            const arr = document.createElement('span');
-            arr.className = 'arrow';
-            arr.textContent = '→';
-            row.appendChild(arr);
-
-            const box = document.createElement('div');
-            box.className = 'chain-item' + (j > 0 ? ' collision' : '');
-            box.textContent = item;
-            row.appendChild(box);
-          });
+        if (node.right) {
+          const rx = x + dx, ry = y + 72;
+          edgesG.appendChild(makeSvg('line', { x1: x, y1: y, x2: rx, y2: ry, class: 'edge' }));
+          draw(node.right, rx, ry, Math.max(dx / 2, 34));
         }
-        hashStage.appendChild(row);
+        let cls = 'node-circle';
+        if (node.val === activeVal) cls += ' visiting';
+        else if (visitedSet.has(node.val)) cls += ' visited';
+        nodesG.appendChild(makeSvg('circle', { cx: x, cy: y, r: 22, class: cls }));
+        const t = makeSvg('text', { x, y, class: 'node-text' });
+        t.textContent = node.val;
+        nodesG.appendChild(t);
+      }
+
+      draw(root, 450, 46, 190);
+      bstSvg.appendChild(edgesG);
+      bstSvg.appendChild(nodesG);
+    }
+
+    function loadSampleBST() {
+      clearTimers();
+      root = null;
+      [50, 30, 70, 20, 40, 60, 80].forEach(v => root = bstInsert(root, v));
+      renderBST();
+      bstLog.textContent = 'Albero BST d’esempio caricato.';
+    }
+
+    function traverseBST(type) {
+      if (!root) { bstLog.textContent = 'Inserisci prima qualche nodo.'; return; }
+      clearTimers();
+      const order = [];
+      const pre = n => { if (!n) return; order.push(n.val); pre(n.left); pre(n.right); };
+      const ino = n => { if (!n) return; ino(n.left); order.push(n.val); ino(n.right); };
+      const post = n => { if (!n) return; post(n.left); post(n.right); order.push(n.val); };
+      const bfs = () => {
+        const q = [root];
+        while (q.length) {
+          const cur = q.shift();
+          order.push(cur.val);
+          if (cur.left) q.push(cur.left);
+          if (cur.right) q.push(cur.right);
+        }
+      };
+      if (type === 'pre') pre(root);
+      else if (type === 'in') ino(root);
+      else if (type === 'post') post(root);
+      else bfs();
+
+      const names = { pre: 'Pre-order', in: 'In-order', post: 'Post-order', bfs: 'BFS' };
+      const visited = new Set();
+      bstLog.textContent = `${names[type]}: in corso...`;
+      order.forEach((val, idx) => {
+        animTimers.push(setTimeout(() => {
+          visited.add(val);
+          renderBST(val, visited);
+          bstLog.textContent = `${names[type]}: ${order.slice(0, idx + 1).join(' → ')}`;
+        }, idx * 650));
+      });
+      animTimers.push(setTimeout(() => renderBST(null, visited), order.length * 650 + 250));
+    }
+
+    document.getElementById('bstInsertBtn').onclick = () => {
+      const v = parseInt(bstVal.value, 10);
+      if (Number.isNaN(v)) { bstLog.textContent = 'Inserisci un numero intero valido.'; return; }
+      clearTimers();
+      root = bstInsert(root, v);
+      bstVal.value = '';
+      renderBST(v);
+      bstLog.textContent = `Inserito ${v} nel BST.`;
+    };
+    bstVal.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('bstInsertBtn').click(); });
+    document.getElementById('bstSampleBtn').onclick = loadSampleBST;
+    document.getElementById('bstClearBtn').onclick = () => {
+      clearTimers(); root = null; renderBST(); bstLog.textContent = 'Albero svuotato.';
+    };
+    document.querySelectorAll('[data-trav]').forEach(b => b.onclick = () => traverseBST(b.dataset.trav));
+
+    // ================= GRAPH =================
+    let gNodes = [];
+    let gEdges = [];
+    const graphSvg = document.getElementById('graphSvg');
+    const graphLog = document.getElementById('graphLog');
+    const edgeFrom = document.getElementById('edgeFrom');
+    const edgeTo = document.getElementById('edgeTo');
+    const startNode = document.getElementById('startNode');
+
+    function syncGraphSelects() {
+      const ids = gNodes.map(n => n.id);
+      [edgeFrom, edgeTo, startNode].forEach((sel, sIdx) => {
+        const prev = sel.value;
+        sel.innerHTML = '';
+        ids.forEach(id => {
+          const opt = document.createElement('option');
+          opt.value = id; opt.textContent = id;
+          sel.appendChild(opt);
+        });
+        if (ids.includes(prev)) sel.value = prev;
+        else if (sIdx === 1 && ids.length > 1) sel.value = ids[1];
       });
     }
 
-    hashSize.onchange = () => {
-      hashM = parseInt(hashSize.value, 10);
-      buckets = Array.from({ length: hashM }, () => []);
-      hashLog.textContent = `Tabella ricreata con M = ${hashM} bucket.`;
-      renderHash();
-    };
+    function renderGraph(activeId = null, visitedSet = new Set()) {
+      graphSvg.innerHTML = '';
+      const edgesG = makeSvg('g');
+      const nodesG = makeSvg('g');
+      const byId = Object.fromEntries(gNodes.map(n => [n.id, n]));
 
-    document.getElementById('hashInsertBtn').onclick = () => {
-      const key = hashInput.value.trim();
-      if (!key) { hashLog.textContent = 'Inserisci una chiave.'; return; }
-      const { idx, detail } = computeHash(key, hashM);
-      const isCollision = buckets[idx].length > 0;
-      buckets[idx].push(key);
-      hashInput.value = '';
-      hashLog.textContent = `h("${key}") = ${detail} = ${idx}${isCollision ? ' [COLLISIONE risolta con chaining!]' : ''}`;
-      renderHash();
-    };
+      gEdges.forEach(([u, v]) => {
+        if (!byId[u] || !byId[v]) return;
+        const active = (u === activeId && visitedSet.has(v)) || (v === activeId && visitedSet.has(u));
+        edgesG.appendChild(makeSvg('line', {
+          x1: byId[u].x, y1: byId[u].y, x2: byId[v].x, y2: byId[v].y,
+          class: 'edge' + (active ? ' active' : '')
+        }));
+      });
 
-    document.getElementById('hashSearchBtn').onclick = () => {
-      const key = hashInput.value.trim();
-      if (!key) { hashLog.textContent = 'Inserisci una chiave da cercare.'; return; }
-      const { idx, detail } = computeHash(key, hashM);
-      const pos = buckets[idx].indexOf(key);
-      if (pos !== -1) {
-        hashLog.textContent = `Trovata "${key}" nel bucket [${idx}] alla posizione ${pos} della lista (${detail}).`;
+      gNodes.forEach(n => {
+        let cls = 'node-circle';
+        if (n.id === activeId) cls += ' visiting';
+        else if (visitedSet.has(n.id)) cls += ' visited';
+        nodesG.appendChild(makeSvg('circle', { cx: n.x, cy: n.y, r: 22, class: cls }));
+        const t = makeSvg('text', { x: n.x, y: n.y, class: 'node-text' });
+        t.textContent = n.id;
+        nodesG.appendChild(t);
+      });
+
+      graphSvg.appendChild(edgesG);
+      graphSvg.appendChild(nodesG);
+    }
+
+    function loadSampleGraph() {
+      clearTimers();
+      gNodes = [
+        { id: 'A', x: 160, y: 195 },
+        { id: 'B', x: 330, y: 95 },
+        { id: 'C', x: 330, y: 295 },
+        { id: 'D', x: 540, y: 95 },
+        { id: 'E', x: 540, y: 295 },
+        { id: 'F', x: 720, y: 195 }
+      ];
+      gEdges = [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'E'], ['B', 'E'], ['D', 'F'], ['E', 'F']];
+      syncGraphSelects();
+      renderGraph();
+      graphLog.textContent = 'Grafo d’esempio caricato. Scegli un nodo e lancia BFS o DFS.';
+    }
+
+    graphSvg.addEventListener('click', e => {
+      if (e.target !== graphSvg) return;
+      const rect = graphSvg.getBoundingClientRect();
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * 900);
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * 390);
+      const id = String.fromCharCode(65 + gNodes.length);
+      if (gNodes.length >= 26) { graphLog.textContent = 'Limite di 26 nodi (A–Z) raggiunto.'; return; }
+      gNodes.push({ id, x, y });
+      syncGraphSelects();
+      renderGraph();
+      graphLog.textContent = `Aggiunto nodo ${id}.`;
+    });
+
+    document.getElementById('addEdgeBtn').onclick = () => {
+      const u = edgeFrom.value, v = edgeTo.value;
+      if (!u || !v || u === v) { graphLog.textContent = 'Scegli due nodi distinti.'; return; }
+      const exists = gEdges.some(([a, b]) => (a === u && b === v) || (a === v && b === u));
+      if (!exists) {
+        gEdges.push([u, v]);
+        renderGraph();
+        graphLog.textContent = `Aggiunto arco ${u} — ${v}.`;
       } else {
-        hashLog.textContent = `"${key}" non presente nel bucket [${idx}] (${detail}).`;
+        graphLog.textContent = `L’arco ${u} — ${v} esiste già.`;
       }
     };
 
-    document.getElementById('hashClearBtn').onclick = () => {
-      buckets = Array.from({ length: hashM }, () => []);
-      hashLog.textContent = 'Tabella hash svuotata.';
-      renderHash();
-    };
-    hashInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('hashInsertBtn').click(); });
+    function getAdj() {
+      const adj = Object.fromEntries(gNodes.map(n => [n.id, []]));
+      gEdges.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+      Object.values(adj).forEach(list => list.sort());
+      return adj;
+    }
 
-    renderStack();
-    renderQueue();
-    renderHash();
+    function runGraphTraversal(mode) {
+      const start = startNode.value;
+      if (!start) { graphLog.textContent = 'Aggiungi prima qualche nodo.'; return; }
+      clearTimers();
+      const adj = getAdj();
+      const order = [];
+      const seen = new Set();
+
+      if (mode === 'BFS') {
+        const q = [start];
+        seen.add(start);
+        while (q.length) {
+          const cur = q.shift();
+          order.push(cur);
+          for (const nxt of adj[cur]) {
+            if (!seen.has(nxt)) { seen.add(nxt); q.push(nxt); }
+          }
+        }
+      } else {
+        const dfs = u => {
+          seen.add(u);
+          order.push(u);
+          for (const nxt of adj[u]) if (!seen.has(nxt)) dfs(nxt);
+        };
+        dfs(start);
+      }
+
+      const visited = new Set();
+      order.forEach((id, idx) => {
+        animTimers.push(setTimeout(() => {
+          visited.add(id);
+          renderGraph(id, visited);
+          graphLog.textContent = `${mode} da ${start}: ${order.slice(0, idx + 1).join(' → ')}`;
+        }, idx * 650));
+      });
+      animTimers.push(setTimeout(() => renderGraph(null, visited), order.length * 650 + 250));
+    }
+
+    document.getElementById('bfsBtn').onclick = () => runGraphTraversal('BFS');
+    document.getElementById('dfsBtn').onclick = () => runGraphTraversal('DFS');
+    document.getElementById('graphSampleBtn').onclick = loadSampleGraph;
+    document.getElementById('graphClearBtn').onclick = () => {
+      clearTimers(); gNodes = []; gEdges = []; syncGraphSelects(); renderGraph();
+      graphLog.textContent = 'Grafo svuotato. Clicca nello sfondo per aggiungere nodi.';
+    };
+
+    loadSampleBST();
+    loadSampleGraph();
   </script>
 </body>
 </html>
