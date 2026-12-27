@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parse Tree delle Condizioni — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --true-bg: #064e3b;
+      --true-border: #10b981;
+      --true-text: #d1fae5;
+      --false-bg: #450a0a;
+      --false-border: #ef4444;
+      --false-text: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+
+    .examples {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-family: ui-monospace, monospace;
+      border-radius: 6px;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 0.6rem;
+      min-height: 1.2em;
+    }
+
+    .vars-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .var-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid;
+      cursor: pointer;
+      user-select: none;
+    }
+    .var-toggle.is-true {
+      background: var(--true-bg);
+      border-color: var(--true-border);
+      color: var(--true-text);
+    }
+    .var-toggle.is-false {
+      background: var(--false-bg);
+      border-color: var(--false-border);
+      color: var(--false-text);
+    }
+
+    .canvas-wrap {
+      overflow-x: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      min-height: 320px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-left: 0.5rem;
+    }
+    .result-badge.is-true { background: var(--true-bg); color: var(--true-text); border: 1px solid var(--true-border); }
+    .result-badge.is-false { background: var(--false-bg); color: var(--false-text); border: 1px solid var(--false-border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Parse Tree delle Condizioni</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Analisi sintattica e valutazione booleana passo-passo</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <section class="panel">
+      <label for="exprInput" style="font-weight: 600;">Inserisci un'espressione booleana</label>
+      <div class="input-row">
+        <input id="exprInput" type="text" value="(A && B) || !C" placeholder="es. (A && B) || !C" />
+        <button id="buildBtn">Genera Albero</button>
+      </div>
+      <div class="examples">
+        <span>Esempi rapidi:</span>
+        <button class="chip" data-expr="(A && B) || !C">(A && B) || !C</button>
+        <button class="chip" data-expr="!(A || B) && C">!(A || B) && C</button>
+        <button class="chip" data-expr="(piove || freddo) && !hoOmbrello">(piove || freddo) && !hoOmbrello</button>
+      </div>
+      <div id="errorMsg" class="error"></div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <strong>Variabili (clicca per cambiare valore)</strong>
+        </div>
+        <div>
+          Risultato finale: <span id="rootResult" class="result-badge is-true">TRUE</span>
+        </div>
+      </div>
+      <div id="varsBar" class="vars-bar"></div>
+    </section>
+
+    <section class="panel">
+      <div class="canvas-wrap">
+        <svg id="treeSvg" width="600" height="300"></svg>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const exprInput = document.getElementById('exprInput');
+    const buildBtn = document.getElementById('buildBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const varsBar = document.getElementById('varsBar');
+    const treeSvg = document.getElementById('treeSvg');
+    const rootResult = document.getElementById('rootResult');
+
+    let env = { A: true, B: false, C: false };
+    let currentAst = null;
+
+    // 1. Tokenizer
+    function tokenize(input) {
+      const tokens = [];
+      let i = 0;
+      while (i < input.length) {
+        const ch = input[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '(' || ch === ')') { tokens.push({ type: ch, value: ch }); i++; continue; }
+        if (ch === '!') { tokens.push({ type: 'NOT', value: '!' }); i++; continue; }
+        if (ch === '&' && input[i + 1] === '&') { tokens.push({ type: 'AND', value: '&&' }); i += 2; continue; }
+        if (ch === '|' && input[i + 1] === '|') { tokens.push({ type: 'OR', value: '||' }); i += 2; continue; }
+        if (/[a-zA-Z_]/.test(ch)) {
+          let word = '';
+          while (i < input.length && /[a-zA-Z0-9_]/.test(input[i])) {
+            word += input[i++];
+          }
+          const upper = word.toUpperCase();
+          if (upper === 'AND') tokens.push({ type: 'AND', value: '&&' });
+          else if (upper === 'OR') tokens.push({ type: 'OR', value: '||' });
+          else if (upper === 'NOT') tokens.push({ type: 'NOT', value: '!' });
+          else tokens.push({ type: 'VAR', value: word });
+          continue;
+        }
+        throw new Error(`Carattere non valido: "${ch}"`);
+      }
+      return tokens;
+    }
+
+    // 2. Parser a discesa ricorsiva (precedenza: ! > && > ||)
+    function parse(tokens) {
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const consume = () => tokens[pos++];
+
+      function parseOr() {
+        let node = parseAnd();
+        while (peek() && peek().type === 'OR') {
+          const op = consume();
+          node = { type: 'OR', label: op.value, children: [node, parseAnd()] };
+        }
+        return node;
+      }
+
+      function parseAnd() {
+        let node = parseNot();
+        while (peek() && peek().type === 'AND') {
+          const op = consume();
+          node = { type: 'AND', label: op.value, children: [node, parseNot()] };
+        }
+        return node;
+      }
+
+      function parseNot() {
+        if (peek() && peek().type === 'NOT') {
+          const op = consume();
+          return { type: 'NOT', label: op.value, children: [parseNot()] };
+        }
+        return parsePrimary();
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('Espressione incompleta.');
+        if (tok.type === '(') {
+          consume();
+          const node = parseOr();
+          if (!peek() || peek().type !== ')') throw new Error('Manca una parentesi chiusa ")".');
+          consume();
+          return node;
+        }
+        if (tok.type === 'VAR') {
+          consume();
+          return { type: 'VAR', label: tok.value, children: [] };
+        }
+        throw new Error(`Simbolo inatteso: "${tok.value}"`);
+      }
+
+      const ast = parseOr();
+      if (pos < tokens.length) throw new Error(`Simbolo inatteso: "${tokens[pos].value}"`);
+      return ast;
+    }
+
+    // 3. Raccolta variabili e valutazione
+    function collectVars(node, set = new Set()) {
+      if (node.type === 'VAR') set.add(node.label);
+      node.children.forEach(c => collectVars(c, set));
+      return set;
+    }
+
+    function evaluate(node) {
+      if (node.type === 'VAR') {
+        node.val = Boolean(env[node.label]);
+      } else if (node.type === 'NOT') {
+        node.val = !evaluate(node.children[0]);
+      } else if (node.type === 'AND') {
+        node.val = evaluate(node.children[0]) && evaluate(node.children[1]);
+      } else if (node.type === 'OR') {
+        node.val = evaluate(node.children[0]) || evaluate(node.children[1]);
+      }
+      return node.val;
+    }
+
+    // 4. Layout ad albero e rendering SVG
+    function computeLayout(root) {
+      const levelH = 85;
+      const leafW = 110;
+      let nextX = 0;
+      let maxDepth = 0;
+
+      function assign(node, depth) {
+        maxDepth = Math.max(maxDepth, depth);
+        node.y = 48 + depth * levelH;
+        if (node.children.length === 0) {
+          node.x = 60 + nextX * leafW;
+          nextX++;
+        } else {
+          node.children.forEach(c => assign(c, depth + 1));
+          const first = node.children[0].x;
+          const last = node.children[node.children.length - 1].x;
+          node.x = (first + last) / 2;
+        }
+      }
+
+      assign(root, 0);
+      return {
+        width: Math.max(420, nextX * leafW + 40),
+        height: (maxDepth + 1) * levelH + 40
+      };
+    }
+
+    function renderTree() {
+      if (!currentAst) return;
+      const res = evaluate(currentAst);
+      rootResult.textContent = res ? 'TRUE' : 'FALSE';
+      rootResult.className = 'result-badge ' + (res ? 'is-true' : 'is-false');
+
+      const { width, height } = computeLayout(currentAst);
+      treeSvg.setAttribute('width', width);
+      treeSvg.setAttribute('height', height);
+      treeSvg.innerHTML = '';
+
+      const ns = 'http://www.w3.org/2000/svg';
+
+      function drawEdges(node) {
+        node.children.forEach(child => {
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', node.x);
+          line.setAttribute('y1', node.y + 22);
+          line.setAttribute('x2', child.x);
+          line.setAttribute('y2', child.y - 22);
+          line.setAttribute('stroke', child.val ? '#10b981' : '#ef4444');
+          line.setAttribute('stroke-width', '2.5');
+          treeSvg.appendChild(line);
+          drawEdges(child);
+        });
+      }
+
+      function drawNodes(node) {
+        const g = document.createElementNS(ns, 'g');
+        const boxW = Math.max(66, node.label.length * 11 + 26);
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', node.x - boxW / 2);
+        rect.setAttribute('y', node.y - 22);
+        rect.setAttribute('width', boxW);
+        rect.setAttribute('height', 44);
+        rect.setAttribute('rx', 10);
+        rect.setAttribute('fill', node.val ? '#064e3b' : '#450a0a');
+        rect.setAttribute('stroke', node.val ? '#10b981' : '#ef4444');
+        rect.setAttribute('stroke-width', '2');
+        g.appendChild(rect);
+
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', node.x);
+        text.setAttribute('y', node.y - 1);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#f8fafc');
+        text.setAttribute('font-family', 'ui-monospace, monospace');
+        text.setAttribute('font-weight', '700');
+        text.setAttribute('font-size', '14');
+        text.textContent = node.label;
+        g.appendChild(text);
+
+        const sub = document.createElementNS(ns, 'text');
+        sub.setAttribute('x', node.x);
+        sub.setAttribute('y', node.y + 14);
+        sub.setAttribute('text-anchor', 'middle');
+        sub.setAttribute('fill', node.val ? '#a7f3d0' : '#fecaca');
+        sub.setAttribute('font-size', '10');
+        sub.setAttribute('font-weight', '600');
+        sub.textContent = node.val ? 'TRUE' : 'FALSE';
+        g.appendChild(sub);
+
+        treeSvg.appendChild(g);
+        node.children.forEach(drawNodes);
+      }
+
+      drawEdges(currentAst);
+      drawNodes(currentAst);
+    }
+
+    function renderVars(vars) {
+      varsBar.innerHTML = '';
+      Array.from(vars).sort().forEach(name => {
+        if (!(name in env)) env[name] = true;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'var-toggle ' + (env[name] ? 'is-true' : 'is-false');
+        btn.textContent = `${name} = ${env[name] ? 'true' : 'false'}`;
+        btn.onclick = () => {
+          env[name] = !env[name];
+          renderVars(vars);
+          renderTree();
+        };
+        varsBar.appendChild(btn);
+      });
+    }
+
+    function build() {
+      errorMsg.textContent = '';
+      try {
+        const tokens = tokenize(exprInput.value);
+        currentAst = parse(tokens);
+        const vars = collectVars(currentAst);
+        renderVars(vars);
+        renderTree();
+      } catch (err) {
+        errorMsg.textContent = err.message;
+      }
+    }
+
+    buildBtn.addEventListener('click', build);
+    exprInput.addEventListener('keydown', e => { if (e.key === 'Enter') build(); });
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exprInput.value = btn.dataset.expr;
+        build();
+      });
+    });
+
+    build();
+  </script>
+</body>
+</html>
