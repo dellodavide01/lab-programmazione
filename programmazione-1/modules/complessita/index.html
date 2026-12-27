@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complessità & Workflow — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+      --pink: #ec4899;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .n-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .leg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .leg-btn.off { opacity: 0.35; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    td.num { font-family: ui-monospace, monospace; font-weight: 700; text-align: right; }
+
+    /* Workflow */
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 0.65rem;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .step-card:hover { border-color: var(--accent); }
+    .step-card.done { border-color: var(--ok); background: rgba(16, 185, 129, 0.08); }
+
+    .step-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+      color: #0f172a;
+    }
+    .step-card.done .step-check {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .step-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 0.2rem; }
+    .step-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+
+    button.reset-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.reset-btn:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Complessità &amp; Workflow</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Confronto visivo delle classi Big-O e ciclo di sviluppo del software</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bigo">Complessità Asintotica (Big-O)</button>
+      <button class="tab-btn" data-tab="workflow">Workflow di Sviluppo</button>
+    </div>
+
+    <!-- TAB 1: BIG-O -->
+    <section id="tab-bigo" class="tab-content active">
+      <div class="panel">
+        <p class="desc"><strong>Crescita Asintotica:</strong> sposta lo slider per variare la dimensione dell'input <code>n</code> e osserva come esplode il numero di operazioni tra un algoritmo efficiente e uno esponenziale. Clicca sui tag colorati per mostrare o nascondere le singole curve.</p>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div class="controls">
+          <div class="slider-wrap">
+            <span style="color:var(--muted);font-size:0.9rem;font-weight:600;">Input n:</span>
+            <input type="range" id="nSlider" min="1" max="20" value="10" />
+            <div class="n-badge" id="nBadge">n = 10</div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <svg id="chartSvg" viewBox="0 0 640 360"></svg>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:0.98rem;color:var(--accent);margin-bottom:0.75rem;">Operazioni stimate per <span id="tableN">n = 10</span></h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Classe</th>
+                <th>Esempio tipico</th>
+                <th style="text-align:right;">Operazioni</th>
+              </tr>
+            </thead>
+            <tbody id="opsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORKFLOW -->
+    <section id="tab-workflow" class="tab-content">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <h3 style="font-size:1.05rem;">Checklist Ciclo di Vita del Codice</h3>
+            <p class="desc" id="wfStatus">Completamento: 0 / 6 fasi</p>
+          </div>
+          <button class="reset-btn" id="wfReset">Azzera checklist</button>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="wfBar"></div>
+        </div>
+      </div>
+
+      <div class="step-list" id="stepList"></div>
+    </section>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function makeSvg(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ================= BIG-O =================
+    const curves = [
+      { id: 'o1', label: 'O(1)', color: '#10b981', example: 'Accesso array / Push', fn: () => 1, active: true },
+      { id: 'ologn', label: 'O(log n)', color: '#38bdf8', example: 'Ricerca binaria', fn: n => Math.log2(Math.max(1, n)), active: true },
+      { id: 'on', label: 'O(n)', color: '#eab308', example: 'Ricerca lineare', fn: n => n, active: true },
+      { id: 'onlogn', label: 'O(n log n)', color: '#f97316', example: 'Merge Sort / Quick Sort', fn: n => n * Math.log2(Math.max(1, n)), active: true },
+      { id: 'on2', label: 'O(n²)', color: '#ef4444', example: 'Doppio ciclo / Bubble Sort', fn: n => n * n, active: true },
+      { id: 'o2n', label: 'O(2ⁿ)', color: '#a855f7', example: 'Fibonacci ricorsivo naive', fn: n => Math.pow(2, n), active: true }
+    ];
+
+    const nSlider = document.getElementById('nSlider');
+    const nBadge = document.getElementById('nBadge');
+    const tableN = document.getElementById('tableN');
+    const legend = document.getElementById('legend');
+    const chartSvg = document.getElementById('chartSvg');
+    const opsTable = document.getElementById('opsTable');
+
+    function formatOps(val) {
+      if (val >= 1e6) return (val / 1e6).toFixed(2) + 'M';
+      if (val >= 1e4) return (val / 1e3).toFixed(1) + 'K';
+      if (Number.isInteger(val)) return val.toString();
+      return val.toFixed(1);
+    }
+
+    function renderLegend() {
+      legend.innerHTML = '';
+      curves.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'leg-btn' + (c.active ? '' : ' off');
+        btn.innerHTML = `<span class="dot" style="background:${c.color}"></span>${c.label}`;
+        btn.onclick = () => {
+          c.active = !c.active;
+          renderLegend();
+          renderChart();
+        };
+        legend.appendChild(btn);
+      });
+    }
+
+    function renderChart() {
+      const maxN = parseInt(nSlider.value, 10);
+      nBadge.textContent = `n = ${maxN}`;
+      tableN.textContent = `n = ${maxN}`;
+
+      const W = 640, H = 360;
+      const padL = 52, padR = 24, padT = 22, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const activeCurves = curves.filter(c => c.active);
+      let maxY = 10;
+      activeCurves.forEach(c => {
+        const v = c.fn(maxN);
+        if (v > maxY) maxY = v;
+      });
+      // Scala log-like leggera se 2^n domina troppo? No, teniamo scala lineare chiara con cap automatico
+      const yScale = v => padT + plotH - (Math.min(v, maxY) / maxY) * plotH;
+      const xScale = n => padL + ((n - 1) / Math.max(1, maxN - 1)) * plotW;
+
+      chartSvg.innerHTML = '';
+
+      // Griglia orizzontale
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = yScale(val);
+        chartSvg.appendChild(makeSvg('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#1e293b', 'stroke-width': 1 }));
+        const t = makeSvg('text', { x: padL - 8, y: y + 4, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace, monospace' });
+        t.textContent = formatOps(val);
+        chartSvg.appendChild(t);
+      }
+
+      // Assi
+      chartSvg.appendChild(makeSvg('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+      chartSvg.appendChild(makeSvg('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+
+      const xLbl = makeSvg('text', { x: padL + plotW / 2, y: H - 10, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace, monospace' });
+      xLbl.textContent = `Dimensione input (da 1 a ${maxN})`;
+      chartSvg.appendChild(xLbl);
+
+      // Curve
+      activeCurves.forEach(c => {
+        const pts = [];
+        for (let n = 1; n <= maxN; n++) {
+          pts.push(`${xScale(n).toFixed(1)},${yScale(c.fn(n)).toFixed(1)}`);
+        }
+        chartSvg.appendChild(makeSvg('polyline', {
+          points: pts.join(' '),
+          fill: 'none',
+          stroke: c.color,
+          'stroke-width': 2.8,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+        const endVal = c.fn(maxN);
+        chartSvg.appendChild(makeSvg('circle', {
+          cx: xScale(maxN),
+          cy: yScale(endVal),
+          r: 4.5,
+          fill: c.color
+        }));
+      });
+
+      // Tabella
+      opsTable.innerHTML = '';
+      curves.forEach(c => {
+        const tr = document.createElement('tr');
+        if (!c.active) tr.style.opacity = '0.35';
+        tr.innerHTML = `
+          <td><span class="dot" style="background:${c.color};margin-right:6px;"></span><strong>${c.label}</strong></td>
+          <td style="color:var(--muted);">${c.example}</td>
+          <td class="num" style="color:${c.color};">${formatOps(c.fn(maxN))}</td>
+        `;
+        opsTable.appendChild(tr);
+      });
+    }
+
+    nSlider.addEventListener('input', renderChart);
+
+    // ================= WORKFLOW =================
+    const steps = [
+      { title: '1. Comprensione e Specifica', desc: 'Definisci con precisione input, output, pre-condizioni, post-condizioni e casi limite (es. lista vuota, valori negativi).' },
+      { title: '2. Progettazione & Scelta Strutture Dati', desc: 'Scegli l’ADT adatto (pila, coda, tabella hash, albero, grafo) e stima la complessità target prima di scrivere codice.' },
+      { title: '3. Implementazione Modulare', desc: 'Scrivi funzioni piccole e coese rispettando le barriere di astrazione e mantenendo chiari nomi e contratti.' },
+      { title: '4. Testing (Unit & Edge Cases)', desc: 'Verifica il codice su input normali, casi limite e input non validi per individuare regressioni fin da subito.' },
+      { title: '5. Debugging & Analisi Errori', desc: 'Isola i bug con print/debugger/assert, controlla invarianti e gestisci correttamente gli stati imprevisti.' },
+      { title: '6. Profiling & Refactoring', desc: 'Elimina duplicazioni, migliora la leggibilità e ottimizza solo i veri colli di bottiglia (riducendo la complessità se serve).' }
+    ];
+    const doneSet = new Set();
+    const stepList = document.getElementById('stepList');
+    const wfStatus = document.getElementById('wfStatus');
+    const wfBar = document.getElementById('wfBar');
+
+    function renderWorkflow() {
+      stepList.innerHTML = '';
+      steps.forEach((s, idx) => {
+        const isDone = doneSet.has(idx);
+        const card = document.createElement('div');
+        card.className = 'step-card' + (isDone ? ' done' : '');
+        card.innerHTML = `
+          <div class="step-check">${isDone ? '✓' : ''}</div>
+          <div>
+            <div class="step-title">${s.title}</div>
+            <div class="step-desc">${s.desc}</div>
+          </div>
+        `;
+        card.onclick = () => {
+          if (doneSet.has(idx)) doneSet.delete(idx);
+          else doneSet.add(idx);
+          renderWorkflow();
+        };
+        stepList.appendChild(card);
+      });
+      const pct = Math.round((doneSet.size / steps.length) * 100);
+      wfStatus.textContent = `Completamento: ${doneSet.size} / ${steps.length} fasi (${pct}%)`;
+      wfBar.style.width = pct + '%';
+    }
+
+    document.getElementById('wfReset').onclick = () => { doneSet.clear(); renderWorkflow(); };
+
+    renderLegend();
+    renderChart();
+    renderWorkflow();
+  </script>
+</body>
+</html>
