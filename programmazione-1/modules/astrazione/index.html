@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astrazione, Oggetti & Barriere — Lab Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      width: 110px;
+    }
+
+    button.action {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ok {
+      background: #064e3b;
+      color: #d1fae5;
+      border: 1px solid var(--ok);
+    }
+    button.danger {
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid var(--err);
+    }
+    button.action:hover { opacity: 0.9; }
+
+    .switch-box {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+    .switch-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 6px;
+      padding: 0.4rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .switch-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .barrier {
+      border: 2px dashed var(--warn);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      text-align: center;
+      color: var(--warn);
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .code-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    .log {
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      min-height: 2.5rem;
+    }
+    .log.err { color: #f87171; border-color: var(--err); }
+    .log.ok { color: var(--ok); border-color: var(--ok); }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 260px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .balance-display {
+      font-family: ui-monospace, monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ok);
+      text-align: center;
+      padding: 1rem;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Astrazione, Oggetti &amp; Barriere</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Cambia implementazione interna senza rompere il codice client</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna al Laboratorio</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="barrier">Barriere di Astrazione (Point)</button>
+      <button class="tab-btn" data-tab="encap">Incapsulamento &amp; Oggetti</button>
+    </div>
+
+    <!-- TAB 1: BARRIERE -->
+    <section id="tab-barrier" class="tab-content active">
+      <div class="panel">
+        <p class="desc"><strong>Barriera di Astrazione:</strong> il codice client usa <em>solo</em> l'interfaccia pubblica (<code>p.getX()</code>, <code>p.getY()</code>, <code>p.distanza()</code>). Prova a cambiare la rappresentazione interna tra <strong>Cartesiana</strong> e <strong>Polare</strong>: i dati in memoria cambiano forma, ma il client continua a funzionare identicamente senza modificare una riga.</p>
+      </div>
+
+      <div class="panel">
+        <div class="controls" style="justify-content: space-between;">
+          <div class="controls">
+            <span style="color: var(--muted); font-size: 0.9rem;">Rappresentazione interna:</span>
+            <div class="switch-box">
+              <button class="switch-btn active" id="modeCart">Cartesiana { x, y }</button>
+              <button class="switch-btn" id="modePolar">Polare { r, θ }</button>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="action secondary" id="moveRightBtn">moveBy(+20, 0)</button>
+            <button class="action secondary" id="moveUpBtn">moveBy(0, +20)</button>
+            <button class="action secondary" id="rotateBtn">ruota(+30°)</button>
+            <button class="action danger" id="resetPointBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <h3 style="color:var(--accent);font-size:1rem;">1. Codice Client (immutato)</h3>
+          <div class="code-box" id="clientView"></div>
+          <div class="barrier">═════════ BARRIERA DI ASTRAZIONE ═════════</div>
+          <h3 style="color:var(--warn);font-size:1rem;">2. Memoria Interna (nascosta al client)</h3>
+          <div class="code-box" id="internalView" style="border-color:var(--warn);"></div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <h3 style="color:var(--accent);font-size:1rem;">Piano Cartesiano (output del client)</h3>
+          <svg id="planeSvg" viewBox="-160 -130 320 260">
+            <line x1="-160" y1="0" x2="160" y2="0" stroke="#334155" stroke-width="1.5" />
+            <line x1="0" y1="-130" x2="0" y2="130" stroke="#334155" stroke-width="1.5" />
+            <line id="vecLine" x1="0" y1="0" x2="60" y2="-40" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
+            <circle id="ptCircle" cx="60" cy="-40" r="7" fill="#10b981" stroke="#d1fae5" stroke-width="2" />
+            <text id="ptLabel" x="70" y="-44" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="11"></text>
+          </svg>
+          <div id="barrierLog" class="log">Usa i controlli sopra o cambia rappresentazione interna!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INCAPSULAMENTO -->
+    <section id="tab-encap" class="tab-content">
+      <div class="panel">
+        <p class="desc"><strong>Incapsulamento (Data Hiding):</strong> un oggetto protegge il proprio stato interno (<code>#saldo</code>) dietro metodi pubblici (<code>deposita</code>, <code>preleva</code>) per garantire l'invariante: <strong>il saldo non può mai diventare negativo</strong>.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+          <h3 style="color:var(--accent);font-size:1rem;">Oggetto: <code>ContoBancario</code></h3>
+          <div class="balance-display" id="saldoDisplay">€ 100.00</div>
+          <div class="controls">
+            <input id="amountInput" type="number" value="50" min="1" />
+            <button class="action ok" id="depositBtn">deposita()</button>
+            <button class="action" id="withdrawBtn">preleva()</button>
+          </div>
+          <div class="barrier">TENTATIVO DI VIOLAZIONE DELLA BARRIERA</div>
+          <div class="controls">
+            <button class="action danger" id="hackBtn">Forza conto.#saldo = -500</button>
+            <button class="action secondary" id="resetBankBtn">Reset</button>
+          </div>
+          <div id="bankLog" class="log">Oggetto inizializzato con saldo € 100.00.</div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <h3 style="color:var(--accent);font-size:1rem;">Implementazione incapsulata</h3>
+          <div class="code-box">class ContoBancario {
+  #saldo = 100; // campo privato
+
+  getSaldo() {
+    return this.#saldo;
+  }
+
+  deposita(importo) {
+    if (importo &lt;= 0) throw Error("Importo non valido");
+    this.#saldo += importo;
+  }
+
+  preleva(importo) {
+    if (importo &lt;= 0) throw Error("Importo non valido");
+    if (importo &gt; this.#saldo)
+      throw Error("Fondi insufficienti (invariante protetto)");
+    this.#saldo -= importo;
+  }
+}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ================= 1. BARRIERE (POINT) =================
+    let repr = 'cartesian';
+    let data = { x: 60, y: 40 };
+
+    const pointAPI = {
+      getX() {
+        return repr === 'cartesian' ? data.x : data.r * Math.cos(data.theta);
+      },
+      getY() {
+        return repr === 'cartesian' ? data.y : data.r * Math.sin(data.theta);
+      },
+      getR() {
+        return repr === 'cartesian' ? Math.hypot(data.x, data.y) : data.r;
+      },
+      getThetaDeg() {
+        const rad = repr === 'cartesian' ? Math.atan2(data.y, data.x) : data.theta;
+        return (rad * 180) / Math.PI;
+      },
+      moveBy(dx, dy) {
+        const nx = this.getX() + dx;
+        const ny = this.getY() + dy;
+        if (repr === 'cartesian') {
+          data = { x: nx, y: ny };
+        } else {
+          data = { r: Math.hypot(nx, ny), theta: Math.atan2(ny, nx) };
+        }
+      },
+      rotate(deg) {
+        const rad = (deg * Math.PI) / 180;
+        const nr = this.getR();
+        const nt = Math.atan2(this.getY(), this.getX()) + rad;
+        if (repr === 'cartesian') {
+          data = { x: nr * Math.cos(nt), y: nr * Math.sin(nt) };
+        } else {
+          data = { r: nr, theta: nt };
+        }
+      }
+    };
+
+    const clientView = document.getElementById('clientView');
+    const internalView = document.getElementById('internalView');
+    const barrierLog = document.getElementById('barrierLog');
+    const vecLine = document.getElementById('vecLine');
+    const ptCircle = document.getElementById('ptCircle');
+    const ptLabel = document.getElementById('ptLabel');
+
+    function renderPoint() {
+      const x = pointAPI.getX();
+      const y = pointAPI.getY();
+      const r = pointAPI.getR();
+      const deg = pointAPI.getThetaDeg();
+
+      clientView.textContent =
+`p.getX()     => ${x.toFixed(2)}
+p.getY()     => ${y.toFixed(2)}
+p.distanza() => ${r.toFixed(2)}
+p.angolo()   => ${deg.toFixed(1)}°`;
+
+      if (repr === 'cartesian') {
+        internalView.textContent =
+`// Struttura in memoria: CARTESIANA
+{
+  x: ${data.x.toFixed(2)},
+  y: ${data.y.toFixed(2)}
+}`;
+      } else {
+        internalView.textContent =
+`// Struttura in memoria: POLARE
+{
+  r: ${data.r.toFixed(2)},
+  theta: ${data.theta.toFixed(3)} rad
+}`;
+      }
+
+      const svgY = -y;
+      vecLine.setAttribute('x2', x);
+      vecLine.setAttribute('y2', svgY);
+      ptCircle.setAttribute('cx', x);
+      ptCircle.setAttribute('cy', svgY);
+      ptLabel.setAttribute('x', x + 10);
+      ptLabel.setAttribute('y', svgY - 6);
+      ptLabel.textContent = `(${x.toFixed(0)}, ${y.toFixed(0)})`;
+    }
+
+    function switchRepr(next) {
+      if (repr === next) return;
+      const x = pointAPI.getX();
+      const y = pointAPI.getY();
+      repr = next;
+      if (next === 'cartesian') {
+        data = { x, y };
+      } else {
+        data = { r: Math.hypot(x, y), theta: Math.atan2(y, x) };
+      }
+      document.getElementById('modeCart').classList.toggle('active', next === 'cartesian');
+      document.getElementById('modePolar').classList.toggle('active', next === 'polar');
+      barrierLog.className = 'log ok';
+      barrierLog.textContent = `Rappresentazione cambiata in ${next.toUpperCase()}: il client non ha subito alcuna modifica!`;
+      renderPoint();
+    }
+
+    document.getElementById('modeCart').onclick = () => switchRepr('cartesian');
+    document.getElementById('modePolar').onclick = () => switchRepr('polar');
+    document.getElementById('moveRightBtn').onclick = () => {
+      pointAPI.moveBy(20, 0);
+      barrierLog.className = 'log';
+      barrierLog.textContent = 'Chiamato p.moveBy(+20, 0)';
+      renderPoint();
+    };
+    document.getElementById('moveUpBtn').onclick = () => {
+      pointAPI.moveBy(0, 20);
+      barrierLog.className = 'log';
+      barrierLog.textContent = 'Chiamato p.moveBy(0, +20)';
+      renderPoint();
+    };
+    document.getElementById('rotateBtn').onclick = () => {
+      pointAPI.rotate(30);
+      barrierLog.className = 'log';
+      barrierLog.textContent = 'Chiamato p.rotate(+30°)';
+      renderPoint();
+    };
+    document.getElementById('resetPointBtn').onclick = () => {
+      data = repr === 'cartesian' ? { x: 60, y: 40 } : { r: Math.hypot(60, 40), theta: Math.atan2(40, 60) };
+      barrierLog.className = 'log';
+      barrierLog.textContent = 'Punto riportato alla posizione iniziale.';
+      renderPoint();
+    };
+
+    // ================= 2. INCAPSULAMENTO =================
+    class ContoBancario {
+      #saldo = 100;
+      getSaldo() { return this.#saldo; }
+      deposita(importo) {
+        if (!Number.isFinite(importo) || importo <= 0) throw new Error('Inserisci un importo positivo.');
+        this.#saldo += importo;
+      }
+      preleva(importo) {
+        if (!Number.isFinite(importo) || importo <= 0) throw new Error('Inserisci un importo positivo.');
+        if (importo > this.#saldo) throw new Error('Fondi insufficienti! Invariante saldo >= 0 protetto.');
+        this.#saldo -= importo;
+      }
+    }
+
+    let conto = new ContoBancario();
+    const saldoDisplay = document.getElementById('saldoDisplay');
+    const amountInput = document.getElementById('amountInput');
+    const bankLog = document.getElementById('bankLog');
+
+    function renderBank() {
+      saldoDisplay.textContent = `€ ${conto.getSaldo().toFixed(2)}`;
+    }
+
+    document.getElementById('depositBtn').onclick = () => {
+      try {
+        const val = parseFloat(amountInput.value);
+        conto.deposita(val);
+        renderBank();
+        bankLog.className = 'log ok';
+        bankLog.textContent = `deposita(${val}) riuscito. Nuovo saldo: € ${conto.getSaldo().toFixed(2)}`;
+      } catch (e) {
+        bankLog.className = 'log err';
+        bankLog.textContent = 'Errore: ' + e.message;
+      }
+    };
+
+    document.getElementById('withdrawBtn').onclick = () => {
+      try {
+        const val = parseFloat(amountInput.value);
+        conto.preleva(val);
+        renderBank();
+        bankLog.className = 'log ok';
+        bankLog.textContent = `preleva(${val}) riuscito. Nuovo saldo: € ${conto.getSaldo().toFixed(2)}`;
+      } catch (e) {
+        bankLog.className = 'log err';
+        bankLog.textContent = 'Bloccato: ' + e.message;
+      }
+    };
+
+    document.getElementById('hackBtn').onclick = () => {
+      bankLog.className = 'log err';
+      bankLog.textContent = "SyntaxError: il campo privato '#saldo' non è accessibile dall'esterno della classe!";
+    };
+
+    document.getElementById('resetBankBtn').onclick = () => {
+      conto = new ContoBancario();
+      renderBank();
+      bankLog.className = 'log';
+      bankLog.textContent = 'Oggetto resettato a € 100.00.';
+    };
+
+    renderPoint();
+    renderBank();
+  </script>
+</body>
+</html>
