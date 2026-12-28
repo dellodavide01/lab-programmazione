@@ -1,62 +1,97 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratorio Programmazione 1</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uni — Laboratori Interattivi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 2rem 1.5rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+    header p { color: var(--muted); font-size: 1rem; }
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .card h2 { font-size: 1.3rem; color: var(--accent); }
+    .card p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; flex: 1; }
+    .badge {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+  </style>
 </head>
 <body>
   <header>
-    <h1>Laboratorio Interattivo di Programmazione 1</h1>
-    <p>Simulazioni visive, strutture dati, paradigmi e analisi degli algoritmi.</p>
+    <h1>Uni — Laboratori Interattivi</h1>
+    <p>Seleziona una materia per aprire i moduli di studio</p>
   </header>
-
   <main>
-    <section class="grid">
-      <a class="card" href="modules/parse-tree/index.html">
-        <h2>Parse Tree &amp; Condizioni</h2>
-        <p>Visualizza l'albero di parsing delle espressioni booleane e valuta i nodi passo dopo passo.</p>
+    <div class="grid">
+      <a href="programmazione-1/index.html" class="card">
+        <h2>Programmazione 1</h2>
+        <p>Parse Tree, ADT e Hash, Alberi e Grafi, Terminali Multi-Paradigma, Astrazione e Oggetti, Complessità, Ordinamento e Puntatori a Funzione.</p>
+        <span class="badge">Attivo</span>
       </a>
-
-      <a class="card" href="modules/strutture-dati/index.html">
-        <h2>ADT, Pile, Code &amp; Hash</h2>
-        <p>Simula push/pop, enqueue/dequeue, tipi di dato astratti e collisioni nelle tabelle hash.</p>
+      <a href="analisi-1/index.html" class="card">
+        <h2>Analisi 1</h2>
+        <p>Prodotti notevoli, logaritmi, insiemi e relazioni, matrici e sistemi lineari, successioni, limiti, derivate e studio di funzione.</p>
+        <span class="badge">Attivo</span>
       </a>
-
-      <a class="card" href="modules/grafi/index.html">
-        <h2>Alberi e Grafi</h2>
-        <p>Costruisci nodi e archi e osserva dal vivo visite BFS, DFS, pre-order, in-order e post-order.</p>
-      </a>
-
-      <a class="card" href="modules/terminali/index.html">
-        <h2>Terminali Multi-Paradigma</h2>
-        <p>Sperimenta codice isolato nei paradigmi Imperativo, Funzionale (Scheme) e Logico (Prolog).</p>
-      </a>
-
-      <a class="card" href="modules/astrazione/index.html">
-        <h2>Astrazione, Oggetti &amp; Barriere</h2>
-        <p>Cambia implementazione interna senza rompere il codice client grazie alle barriere di astrazione.</p>
-      </a>
-
-      <a class="card" href="modules/complessita/index.html">
-        <h2>Complessità &amp; Workflow</h2>
-        <p>Confronta la crescita delle operazioni (O(n), O(log n), O(n^2)) e gli step dello sviluppo software.</p>
-      </a>
-      
-      <a class="card" href="modules/ordinamento/index.html">
-  <h2>Algoritmi di Ordinamento</h2>
-  <p>Visualizza dal vivo Bubble, Selection, Insertion, Merge e Quick Sort con contatore di confronti e scambi.</p>
-</a>
-     <a class="card" href="modules/puntatori-link/index.html" >
-  <h2>Puntatori a Funzione (Mostri Link)</h2>
-  <p>Capisci callback e puntatori a funzione in C con la metafora delle frecce Link di Yu-Gi-Oh!.</p>
-</a>
-    </section>
+    </div>
   </main>
-
-  <footer>
-    <p>Progetto personale ospitato su GitHub Pages</p>
-  </footer>
 </body>
 </html>
