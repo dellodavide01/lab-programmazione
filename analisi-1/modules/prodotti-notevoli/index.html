@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prodotti Notevoli — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      min-width: 220px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .formula-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #f8fafc;
+    }
+
+    .term { font-weight: 700; }
+    .c-a2 { color: #38bdf8; }
+    .c-b2 { color: #a855f7; }
+    .c-ab { color: #10b981; }
+    .c-sub { color: #ef4444; }
+    .c-res { color: #f59e0b; }
+
+    .calc-list {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Prodotti Notevoli</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Visualizzazione geometrica delle scomposizioni fondamentali</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="plus">(a + b)²</button>
+      <button class="tab-btn" data-mode="minus">(a - b)²</button>
+      <button class="tab-btn" data-mode="diff">(a + b)(a - b)</button>
+    </div>
+
+    <div class="panel">
+      <p class="desc" id="modeDesc">
+        <strong>Quadrato di binomio:</strong> un quadrato di lato <code>(a + b)</code> si scompone esattamente in un quadrato di area <code>a²</code>, un quadrato di area <code>b²</code> e due rettangoli uguali di area <code>ab</code>.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-weight:700;">a</span>
+          <input type="range" id="sliderA" min="3" max="12" value="8" />
+          <div class="val-badge" id="valA">a = 8</div>
+        </div>
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-weight:700;">b</span>
+          <input type="range" id="sliderB" min="1" max="8" value="3" />
+          <div class="val-badge" id="valB">b = 3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="geoSvg" viewBox="0 0 420 360"></svg>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;justify-content:center;">
+        <div class="formula-box" id="formulaBox"></div>
+        <div class="calc-list" id="calcList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    let mode = 'plus';
+    const sliderA = document.getElementById('sliderA');
+    const sliderB = document.getElementById('sliderB');
+    const valA = document.getElementById('valA');
+    const valB = document.getElementById('valB');
+    const modeDesc = document.getElementById('modeDesc');
+    const geoSvg = document.getElementById('geoSvg');
+    const formulaBox = document.getElementById('formulaBox');
+    const calcList = document.getElementById('calcList');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    function addRow(label, value, colorClass = '') {
+      const row = document.createElement('div');
+      row.className = 'calc-row';
+      row.innerHTML = `<span>${label}</span><span class="term ${colorClass}">${value}</span>`;
+      calcList.appendChild(row);
+    }
+
+    function render() {
+      let a = parseInt(sliderA.value, 10);
+      let b = parseInt(sliderB.value, 10);
+      if ((mode === 'minus' || mode === 'diff') && b >= a) {
+        b = a - 1;
+        sliderB.value = b;
+      }
+      valA.textContent = `a = ${a}`;
+      valB.textContent = `b = ${b}`;
+
+      geoSvg.innerHTML = '';
+      calcList.innerHTML = '';
+
+      const padX = 75, padY = 42;
+      const maxDraw = 270;
+
+      if (mode === 'plus') {
+        modeDesc.innerHTML = '<strong>Quadrato di binomio:</strong> un quadrato di lato <code>(a + b)</code> si scompone esattamente in un quadrato di area <code>a²</code>, un quadrato di area <code>b²</code> e due rettangoli uguali di area <code>ab</code>.';
+        const scale = maxDraw / (a + b);
+        const wA = a * scale, wB = b * scale;
+
+        geoSvg.appendChild(el('rect', { x: padX, y: padY, width: wA, height: wA, fill: 'rgba(56,189,248,0.22)', stroke: '#38bdf8', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA / 2, y: padY + wA / 2 + 5, fill: '#e0f2fe', 'font-size': 15, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `a² = ${a * a}`));
+
+        geoSvg.appendChild(el('rect', { x: padX + wA, y: padY, width: wB, height: wA, fill: 'rgba(16,185,129,0.22)', stroke: '#10b981', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA + wB / 2, y: padY + wA / 2 + 5, fill: '#d1fae5', 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `ab = ${a * b}`));
+
+        geoSvg.appendChild(el('rect', { x: padX, y: padY + wA, width: wA, height: wB, fill: 'rgba(16,185,129,0.22)', stroke: '#10b981', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA / 2, y: padY + wA + wB / 2 + 5, fill: '#d1fae5', 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `ab = ${a * b}`));
+
+        geoSvg.appendChild(el('rect', { x: padX + wA, y: padY + wA, width: wB, height: wB, fill: 'rgba(168,85,247,0.28)', stroke: '#a855f7', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA + wB / 2, y: padY + wA + wB / 2 + 5, fill: '#f3e8ff', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `b²=${b * b}`));
+
+        geoSvg.appendChild(el('text', { x: padX + wA / 2, y: padY - 12, fill: '#38bdf8', 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `a=${a}`));
+        geoSvg.appendChild(el('text', { x: padX + wA + wB / 2, y: padY - 12, fill: '#a855f7', 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `b=${b}`));
+
+        const res = (a + b) * (a + b);
+        formulaBox.innerHTML = `(a + b)² = <span class="term c-a2">a²</span> + <span class="term c-ab">2ab</span> + <span class="term c-b2">b²</span>`;
+        addRow(`(${a} + ${b})²`, `${res}`, 'c-res');
+        addRow(`a²`, `${a * a}`, 'c-a2');
+        addRow(`2 · a · b`, `${2 * a * b}`, 'c-ab');
+        addRow(`b²`, `${b * b}`, 'c-b2');
+        addRow(`Somma totale`, `${a * a + 2 * a * b + b * b}`, 'c-res');
+      } else if (mode === 'minus') {
+        modeDesc.innerHTML = '<strong>Quadrato della differenza:</strong> partendo da <code>a²</code>, togli due rettangoli <code>ab</code> (uno orizzontale e uno verticale). Poiché l’angolo <code>b²</code> viene sottratto due volte, va riaggiunto una volta!';
+        const scale = maxDraw / a;
+        const wA = a * scale, wB = b * scale, wD = (a - b) * scale;
+
+        geoSvg.appendChild(el('rect', { x: padX, y: padY, width: wD, height: wD, fill: 'rgba(56,189,248,0.24)', stroke: '#38bdf8', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wD / 2, y: padY + wD / 2 + 5, fill: '#e0f2fe', 'font-size': 14, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `(a-b)² = ${(a - b) * (a - b)}`));
+
+        geoSvg.appendChild(el('rect', { x: padX + wD, y: padY, width: wB, height: wD, fill: 'rgba(239,68,68,0.18)', stroke: '#ef4444', 'stroke-dasharray': '5 3', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('rect', { x: padX, y: padY + wD, width: wD, height: wB, fill: 'rgba(239,68,68,0.18)', stroke: '#ef4444', 'stroke-dasharray': '5 3', 'stroke-width': 2 }));
+
+        geoSvg.appendChild(el('rect', { x: padX + wD, y: padY + wD, width: wB, height: wB, fill: 'rgba(168,85,247,0.32)', stroke: '#a855f7', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wD + wB / 2, y: padY + wD + wB / 2 + 5, fill: '#f3e8ff', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `+b²`));
+
+        geoSvg.appendChild(el('text', { x: padX + wA / 2, y: padY - 12, fill: '#94a3b8', 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `lato totale a=${a}  (b=${b})`));
+
+        const res = (a - b) * (a - b);
+        formulaBox.innerHTML = `(a - b)² = <span class="term c-a2">a²</span> - <span class="term c-sub">2ab</span> + <span class="term c-b2">b²</span>`;
+        addRow(`(${a} - ${b})²`, `${res}`, 'c-res');
+        addRow(`a²`, `${a * a}`, 'c-a2');
+        addRow(`- 2 · a · b`, `-${2 * a * b}`, 'c-sub');
+        addRow(`+ b²`, `+${b * b}`, 'c-b2');
+        addRow(`Totale`, `${a * a - 2 * a * b + b * b}`, 'c-res');
+      } else {
+        modeDesc.innerHTML = '<strong>Somma per differenza:</strong> il rettangolo di dimensioni <code>(a + b) × (a - b)</code> ha la stessa identica area del quadrato grande <code>a²</code> meno il quadratino <code>b²</code>.';
+        const scale = maxDraw / (a + b);
+        const wA = a * scale, wB = b * scale, wD = (a - b) * scale;
+
+        geoSvg.appendChild(el('rect', { x: padX, y: padY, width: wA, height: wD, fill: 'rgba(56,189,248,0.24)', stroke: '#38bdf8', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA / 2, y: padY + wD / 2 + 5, fill: '#e0f2fe', 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `a(a-b) = ${a * (a - b)}`));
+
+        geoSvg.appendChild(el('rect', { x: padX + wA, y: padY, width: wB, height: wD, fill: 'rgba(16,185,129,0.24)', stroke: '#10b981', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wA + wB / 2, y: padY + wD / 2 + 5, fill: '#d1fae5', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `b(a-b)`));
+
+        geoSvg.appendChild(el('rect', { x: padX, y: padY + wD, width: wD, height: wB, fill: 'rgba(16,185,129,0.12)', stroke: '#10b981', 'stroke-dasharray': '5 3', 'stroke-width': 1.5 }));
+        geoSvg.appendChild(el('rect', { x: padX + wD, y: padY + wD, width: wB, height: wB, fill: 'rgba(239,68,68,0.25)', stroke: '#ef4444', 'stroke-width': 2 }));
+        geoSvg.appendChild(el('text', { x: padX + wD + wB / 2, y: padY + wD + wB / 2 + 4, fill: '#fecaca', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `-b²`));
+
+        geoSvg.appendChild(el('text', { x: padX + (wA + wB) / 2, y: padY - 12, fill: '#10b981', 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, `a + b = ${a + b}`));
+        geoSvg.appendChild(el('text', { x: padX - 12, y: padY + wD / 2, fill: '#38bdf8', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, `${a - b}`));
+
+        const res = (a + b) * (a - b);
+        formulaBox.innerHTML = `(a + b)(a - b) = <span class="term c-a2">a²</span> - <span class="term c-sub">b²</span>`;
+        addRow(`(${a} + ${b}) · (${a} - ${b})`, `${res}`, 'c-res');
+        addRow(`a²`, `${a * a}`, 'c-a2');
+        addRow(`- b²`, `-${b * b}`, 'c-sub');
+        addRow(`Differenza`, `${a * a - b * b}`, 'c-res');
+      }
+    }
+
+    sliderA.addEventListener('input', render);
+    sliderB.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>
