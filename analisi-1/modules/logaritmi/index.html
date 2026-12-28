@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equazioni & Disequazioni Logaritmiche — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eq-builder {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      font-family: ui-monospace, monospace;
+      font-size: 1.1rem;
+    }
+
+    select, input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 200px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+    .badge {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.inc {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--ok);
+      border: 1px solid var(--ok);
+    }
+    .badge.dec {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .step-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .step-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    .step-box.sol {
+      border-color: var(--ok);
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .step-box.warn-box {
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Equazioni &amp; Disequazioni Logaritmiche</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Grafico di logₐ(x), condizioni di esistenza e verso della disequazione</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Regola chiave:</strong> l'argomento del logaritmo deve sempre essere strettamente positivo (<code>x &gt; 0</code>).
+        Se la base è <strong>a &gt; 1</strong> la funzione è <em>crescente</em> (si mantiene il verso).
+        Se invece <strong>0 &lt; a &lt; 1</strong> la funzione è <em>decrescente</em> (il verso della disequazione <strong>si inverte</strong>!).
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <div class="eq-builder">
+          <span>log</span>
+          <select id="baseSelect">
+            <option value="0.5">½ (0.5)</option>
+            <option value="0.25">¼ (0.25)</option>
+            <option value="2" selected>2</option>
+            <option value="2.7182818">e</option>
+            <option value="3">3</option>
+            <option value="10">10</option>
+          </select>
+          <span>(x)</span>
+          <select id="opSelect">
+            <option value="=">=</option>
+            <option value=">" selected>&gt;</option>
+            <option value=">=">&ge;</option>
+            <option value="<">&lt;</option>
+            <option value="<=">&le;</option>
+          </select>
+          <span id="kDisplay" style="color:var(--warn);font-weight:700;">1</span>
+        </div>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.85rem;color:var(--muted);">k:</span>
+          <input type="range" id="kSlider" min="-2" max="2.5" step="0.5" value="1" />
+        </div>
+
+        <span id="monoBadge" class="badge inc">Crescente (a &gt; 1)</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="graphSvg" viewBox="0 0 600 360"></svg>
+      </div>
+
+      <div class="panel steps">
+        <div class="step-box">
+          <span class="lbl">1. Condizione di Esistenza (C.E.)</span>
+          x &gt; 0 &nbsp;&nbsp; (asintoto verticale in x = 0)
+        </div>
+        <div class="step-box" id="monoBox">
+          <span class="lbl">2. Comportamento della base</span>
+          <span id="monoText"></span>
+        </div>
+        <div class="step-box">
+          <span class="lbl">3. Passaggio all'esponenziale</span>
+          <span id="expStep"></span>
+        </div>
+        <div class="step-box sol">
+          <span class="lbl" style="color:#6ee7b7;">4. Soluzione finale (intersecata con C.E.)</span>
+          <span id="solText"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const baseSelect = document.getElementById('baseSelect');
+    const opSelect = document.getElementById('opSelect');
+    const kSlider = document.getElementById('kSlider');
+    const kDisplay = document.getElementById('kDisplay');
+    const monoBadge = document.getElementById('monoBadge');
+    const monoBox = document.getElementById('monoBox');
+    const monoText = document.getElementById('monoText');
+    const expStep = document.getElementById('expStep');
+    const solText = document.getElementById('solText');
+    const graphSvg = document.getElementById('graphSvg');
+
+    function flipOp(op) {
+      return { '>': '<', '>=': '<=', '<': '>', '<=': '>=', '=': '=' }[op];
+    }
+
+    function fmtBase(val) {
+      if (Math.abs(val - 0.5) < 1e-3) return '1/2';
+      if (Math.abs(val - 0.25) < 1e-3) return '1/4';
+      if (Math.abs(val - Math.E) < 1e-3) return 'e';
+      return String(val);
+    }
+
+    function render() {
+      const a = parseFloat(baseSelect.value);
+      const op = opSelect.value;
+      const k = parseFloat(kSlider.value);
+      const aLabel = fmtBase(a);
+      const isDec = a < 1;
+      const x0 = Math.pow(a, k);
+      const effOp = isDec ? flipOp(op) : op;
+
+      kDisplay.textContent = k;
+
+      if (isDec) {
+        monoBadge.className = 'badge dec';
+        monoBadge.textContent = 'Decrescente (0 < a < 1)';
+        monoBox.className = 'step-box warn-box';
+        monoText.textContent = op === '='
+          ? `Base a = ${aLabel} ∈ (0, 1): per le equazioni l'uguaglianza resta invariata.`
+          : `Base a = ${aLabel} ∈ (0, 1): la funzione è decrescente, quindi "${op}" si inverte in "${effOp}"!`;
+      } else {
+        monoBadge.className = 'badge inc';
+        monoBadge.textContent = 'Crescente (a > 1)';
+        monoBox.className = 'step-box';
+        monoText.textContent = `Base a = ${aLabel} > 1: la funzione è crescente, quindi il verso "${op}" resta invariato.`;
+      }
+
+      const x0Str = x0 >= 100 ? x0.toFixed(0) : x0 >= 1 ? x0.toFixed(2) : x0.toFixed(3);
+      expStep.textContent = `x ${effOp} (${aLabel})^(${k})  →  x ${effOp} ${x0Str}`;
+
+      if (op === '=') solText.textContent = `x = ${x0Str}`;
+      else if (effOp === '>') solText.textContent = `x > ${x0Str}   (${x0Str}, +∞)`;
+      else if (effOp === '>=') solText.textContent = `x ≥ ${x0Str}   [${x0Str}, +∞)`;
+      else if (effOp === '<') solText.textContent = `0 < x < ${x0Str}   (0, ${x0Str})`;
+      else solText.textContent = `0 < x ≤ ${x0Str}   (0, ${x0Str}]`;
+
+      // Disegno grafico SVG
+      const W = 600, H = 360;
+      const padL = 55, padR = 25, padT = 20, padB = 34;
+      const xMin = -0.5, xMax = Math.max(8, Math.min(14, Math.ceil(x0) + 2));
+      const yMin = -3.5, yMax = 3.5;
+
+      const sx = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      graphSvg.innerHTML = '';
+
+      // Zona soluzione evidenziata sull'asse x
+      if (op !== '=') {
+        let solStart = null, solEnd = null;
+        if (effOp === '>' || effOp === '>=') { solStart = Math.max(0, x0); solEnd = xMax; }
+        else { solStart = 0; solEnd = Math.min(xMax, x0); }
+        if (solEnd > solStart && solStart < xMax) {
+          graphSvg.appendChild(el('rect', {
+            x: sx(solStart),
+            y: padT,
+            width: Math.max(0, sx(solEnd) - sx(solStart)),
+            height: H - padT - padB,
+            fill: 'rgba(16, 185, 129, 0.14)'
+          }));
+        }
+      }
+
+      // Griglia leggera
+      for (let gx = 0; gx <= Math.floor(xMax); gx++) {
+        graphSvg.appendChild(el('line', { x1: sx(gx), y1: padT, x2: sx(gx), y2: H - padB, stroke: '#1e293b', 'stroke-width': 1 }));
+        if (gx % 2 === 0 || xMax <= 10) {
+          graphSvg.appendChild(el('text', { x: sx(gx), y: H - 14, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, gx));
+        }
+      }
+      for (let gy = -3; gy <= 3; gy++) {
+        graphSvg.appendChild(el('line', { x1: padL, y1: sy(gy), x2: W - padR, y2: sy(gy), stroke: '#1e293b', 'stroke-width': 1 }));
+        graphSvg.appendChild(el('text', { x: padL - 10, y: sy(gy) + 4, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, gy));
+      }
+
+      // Assi
+      graphSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
+      graphSvg.appendChild(el('line', { x1: sx(0), y1: padT, x2: sx(0), y2: H - padB, stroke: '#ef4444', 'stroke-dasharray': '5 4', 'stroke-width': 1.8 }));
+
+      // Retta orizzontale y = k
+      graphSvg.appendChild(el('line', { x1: padL, y1: sy(k), x2: W - padR, y2: sy(k), stroke: '#f59e0b', 'stroke-dasharray': '6 4', 'stroke-width': 2 }));
+      graphSvg.appendChild(el('text', { x: W - padR - 6, y: sy(k) - 6, fill: '#f59e0b', 'font-size': 11, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, `y = ${k}`));
+
+      // Curva log_a(x)
+      const pts = [];
+      const steps = 260;
+      for (let i = 1; i <= steps; i++) {
+        const x = 0.02 + (i / steps) * (xMax - 0.02);
+        const y = Math.log(x) / Math.log(a);
+        if (y >= yMin - 0.5 && y <= yMax + 0.5) {
+          pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+        }
+      }
+      graphSvg.appendChild(el('polyline', {
+        points: pts.join(' '),
+        fill: 'none',
+        stroke: '#38bdf8',
+        'stroke-width': 2.8
+      }));
+
+      // Punto fisso (1, 0)
+      graphSvg.appendChild(el('circle', { cx: sx(1), cy: sy(0), r: 4.5, fill: '#38bdf8' }));
+
+      // Punto di intersezione (x0, k)
+      if (x0 >= 0 && x0 <= xMax) {
+        const filled = op === '=' || op === '>=' || op === '<=';
+        graphSvg.appendChild(el('circle', {
+          cx: sx(x0),
+          cy: sy(k),
+          r: 6,
+          fill: filled ? '#10b981' : '#020617',
+          stroke: '#10b981',
+          'stroke-width': 2.5
+        }));
+      }
+    }
+
+    baseSelect.onchange = render;
+    opSelect.onchange = render;
+    kSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
