@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limiti & Forme Indeterminate — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 200px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.ok   { background: rgba(16,185,129,0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid var(--warn); }
+    .badge.err  { background: rgba(239,68,68,0.16); color: var(--err); border: 1px solid var(--err); }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .stat-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.42rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-size: 0.74rem; background: var(--surface); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Limiti &amp; Forme Indeterminate</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Verifica grafica ε-δ, limiti notevoli e avvicinamento destro/sinistro</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Definizione ε-δ di limite:</strong> <code>lim(x→x₀) f(x) = L</code> se, scelta una fascia verticale <code>(L − ε, L + ε)</code>,
+        puoi trovare una fascia orizzontale <code>(x₀ − δ, x₀ + δ)</code> tale che <strong>tutta la curva</strong> dentro <code>δ</code>
+        (escluso al più <code>x₀</code>!) resti dentro la fascia <code>ε</code>.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <select id="fnSelect">
+          <option value="sinc">sin(x) / x  (x → 0, forma 0/0)</option>
+          <option value="hole">(x² - 4) / (x - 2)  (x → 2, forma 0/0)</option>
+          <option value="cosx">(1 - cos(x)) / x²  (x → 0, forma 0/0)</option>
+          <option value="expx">(eˣ - 1) / x  (x → 0, forma 0/0)</option>
+          <option value="invx2">1 / x²  (x → 0, asintoto +∞)</option>
+        </select>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--ok);font-weight:700;">ε</span>
+          <input type="range" id="epsSlider" min="0.05" max="0.8" step="0.05" value="0.25" />
+          <div class="val-badge" id="epsBadge">ε = 0.25</div>
+        </div>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;">δ</span>
+          <input type="range" id="delSlider" min="0.1" max="1.6" step="0.1" value="0.8" />
+          <div class="val-badge" id="delBadge">δ = 0.80</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="limSvg" viewBox="0 0 640 360"></svg>
+      </div>
+
+      <div class="panel info-stack">
+        <span id="statusBadge" class="badge ok">δ valido!</span>
+
+        <div class="stat-box">
+          <span class="lbl">Risultato e forma</span>
+          <span id="limInfo"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Controllo ε-δ</span>
+          <span id="checkInfo"></span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>x (sinistra x₀⁻)</th>
+              <th>f(x)</th>
+              <th>x (destra x₀⁺)</th>
+              <th>f(x)</th>
+            </tr>
+          </thead>
+          <tbody id="lrTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const FUNCS = {
+      sinc: {
+        x0: 0, L: 1, form: '0 / 0 (limite notevole)',
+        xMin: -4, xMax: 4, yMin: -0.5, yMax: 1.6,
+        fn: x => (Math.abs(x) < 1e-6 ? NaN : Math.sin(x) / x)
+      },
+      hole: {
+        x0: 2, L: 4, form: '0 / 0 → (x-2)(x+2)/(x-2) = x+2',
+        xMin: -0.5, xMax: 4.5, yMin: 1, yMax: 6.5,
+        fn: x => (Math.abs(x - 2) < 1e-6 ? NaN : (x * x - 4) / (x - 2))
+      },
+      cosx: {
+        x0: 0, L: 0.5, form: '0 / 0 (limite notevole)',
+        xMin: -4, xMax: 4, yMin: -0.2, yMax: 1.1,
+        fn: x => (Math.abs(x) < 1e-6 ? NaN : (1 - Math.cos(x)) / (x * x))
+      },
+      expx: {
+        x0: 0, L: 1, form: '0 / 0 (limite notevole)',
+        xMin: -2.2, xMax: 2.2, yMin: -0.2, yMax: 2.8,
+        fn: x => (Math.abs(x) < 1e-6 ? NaN : (Math.exp(x) - 1) / x)
+      },
+      invx2: {
+        x0: 0, L: null, form: '1 / 0⁺ = +∞ (asintoto verticale)',
+        xMin: -3, xMax: 3, yMin: -0.5, yMax: 10,
+        fn: x => (Math.abs(x) < 1e-4 ? NaN : 1 / (x * x))
+      }
+    };
+
+    const fnSelect = document.getElementById('fnSelect');
+    const epsSlider = document.getElementById('epsSlider');
+    const delSlider = document.getElementById('delSlider');
+    const epsBadge = document.getElementById('epsBadge');
+    const delBadge = document.getElementById('delBadge');
+    const limSvg = document.getElementById('limSvg');
+    const statusBadge = document.getElementById('statusBadge');
+    const limInfo = document.getElementById('limInfo');
+    const checkInfo = document.getElementById('checkInfo');
+    const lrTable = document.getElementById('lrTable');
+
+    function render() {
+      const f = FUNCS[fnSelect.value];
+      const eps = parseFloat(epsSlider.value);
+      const del = parseFloat(delSlider.value);
+      epsBadge.textContent = `ε = ${eps.toFixed(2)}`;
+      delBadge.textContent = `δ = ${del.toFixed(2)}`;
+
+      limInfo.textContent = f.L !== null
+        ? `lim(x→${f.x0}) = ${f.L}   |   Forma: ${f.form}`
+        : `lim(x→${f.x0}) = +∞   |   ${f.form}`;
+
+      const W = 640, H = 360;
+      const padL = 50, padR = 24, padT = 20, padB = 34;
+      const sx = x => padL + ((x - f.xMin) / (f.xMax - f.xMin)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - f.yMin) / (f.yMax - f.yMin)) * (H - padT - padB);
+
+      limSvg.innerHTML = '';
+
+      // Fascia epsilon e delta se limite finito
+      let allInside = true;
+      if (f.L !== null) {
+        const yTop = Math.min(f.yMax, f.L + eps);
+        const yBot = Math.max(f.yMin, f.L - eps);
+        limSvg.appendChild(el('rect', {
+          x: padL, y: sy(yTop), width: W - padL - padR,
+          height: Math.max(0, sy(yBot) - sy(yTop)),
+          fill: 'rgba(16, 185, 129, 0.14)'
+        }));
+        const xLeft = Math.max(f.xMin, f.x0 - del);
+        const xRight = Math.min(f.xMax, f.x0 + del);
+        limSvg.appendChild(el('rect', {
+          x: sx(xLeft), y: padT, width: Math.max(0, sx(xRight) - sx(xLeft)),
+          height: H - padT - padB,
+          fill: 'rgba(245, 158, 11, 0.12)'
+        }));
+        limSvg.appendChild(el('line', { x1: padL, y1: sy(f.L), x2: W - padR, y2: sy(f.L), stroke: '#10b981', 'stroke-dasharray': '6 4', 'stroke-width': 1.8 }));
+
+        // Verifica numerica dentro (x0 - del, x0 + del) \ {x0}
+        for (let i = -80; i <= 80; i++) {
+          if (i === 0) continue;
+          const x = f.x0 + (i / 80) * del;
+          const y = f.fn(x);
+          if (!Number.isNaN(y) && Math.abs(y - f.L) >= eps) { allInside = false; break; }
+        }
+        statusBadge.className = 'badge ' + (allInside ? 'ok' : 'warn');
+        statusBadge.textContent = allInside ? 'δ valido!' : 'Riduci δ!';
+        checkInfo.textContent = allInside
+          ? `Perfetto: per 0 < |x - ${f.x0}| < ${del.toFixed(2)} la curva resta tutta in (L ± ${eps.toFixed(2)}).`
+          : `Attenzione: alcuni punti con |x - ${f.x0}| < ${del.toFixed(2)} escono dalla fascia ε. Stringi δ!`;
+      } else {
+        statusBadge.className = 'badge err';
+        statusBadge.textContent = 'Divergente (+∞)';
+        checkInfo.textContent = 'Asintoto verticale in x = 0: f(x) cresce oltre qualsiasi soglia M.';
+      }
+
+      // Assi
+      if (f.yMin < 0 && f.yMax > 0) {
+        limSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#475569', 'stroke-width': 1.5 }));
+      }
+      if (f.xMin < 0 && f.xMax > 0) {
+        limSvg.appendChild(el('line', { x1: sx(0), y1: padT, x2: sx(0), y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+      }
+      limSvg.appendChild(el('line', { x1: sx(f.x0), y1: padT, x2: sx(f.x0), y2: H - padB, stroke: '#ef4444', 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }));
+
+      // Curva f(x)
+      const steps = 320;
+      let pathPts = [];
+      const flush = () => {
+        if (pathPts.length > 1) {
+          limSvg.appendChild(el('polyline', {
+            points: pathPts.join(' '), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.6
+          }));
+        }
+        pathPts = [];
+      };
+      for (let i = 0; i <= steps; i++) {
+        const x = f.xMin + (i / steps) * (f.xMax - f.xMin);
+        const y = f.fn(x);
+        if (Number.isNaN(y) || y < f.yMin - 1 || y > f.yMax + 1) flush();
+        else pathPts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+      }
+      flush();
+
+      // Buco di discontinuità in (x0, L)
+      if (f.L !== null) {
+        limSvg.appendChild(el('circle', {
+          cx: sx(f.x0), cy: sy(f.L), r: 5.5, fill: '#020617', stroke: '#f59e0b', 'stroke-width': 2.2
+        }));
+      }
+
+      // Tabella destro/sinistro
+      const offsets = [0.5, 0.2, 0.05, 0.01];
+      lrTable.innerHTML = offsets.map(h => {
+        const xl = f.x0 - h, xr = f.x0 + h;
+        const yl = f.fn(xl), yr = f.fn(xr);
+        return `<tr>
+          <td>${xl.toFixed(2)}</td>
+          <td style="color:var(--accent);">${Number.isFinite(yl) ? yl.toFixed(4) : '∞'}</td>
+          <td>${xr.toFixed(2)}</td>
+          <td style="color:var(--accent);">${Number.isFinite(yr) ? yr.toFixed(4) : '∞'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    fnSelect.onchange = render;
+    epsSlider.oninput = render;
+    delSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
