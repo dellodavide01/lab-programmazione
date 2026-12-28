@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Successioni — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 210px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.conv { background: rgba(16,185,129,0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge.div  { background: rgba(239,68,68,0.16); color: var(--err); border: 1px solid var(--err); }
+    .badge.osc  { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid var(--warn); }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .stat-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    .table-wrap {
+      max-height: 165px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, monospace;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 0.4rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+    tr.in-band td:last-child { color: var(--ok); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Successioni</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Convergenza, divergenza, oscillazione e fascia ε attorno al limite</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Definizione di limite:</strong> una successione <code>aₙ</code> converge a <code>L</code> se, comunque fissato <code>ε &gt; 0</code>,
+        esiste un indice <code>N(ε)</code> tale che per ogni <code>n &gt; N</code> tutti i punti cadono dentro la fascia
+        <code>(L − ε, L + ε)</code>. Prova a restringere lo slider <strong>ε</strong>!
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <select id="seqSelect">
+          <option value="inv">aₙ = 1 / n  (→ 0)</option>
+          <option value="lin">aₙ = (2n + 1) / n  (→ 2)</option>
+          <option value="altInv">aₙ = (-1)ⁿ / n  (→ 0)</option>
+          <option value="nepero">aₙ = (1 + 1/n)ⁿ  (→ e ≈ 2.718)</option>
+          <option value="div">aₙ = n² / 4  (→ +∞)</option>
+          <option value="osc">aₙ = (-1)ⁿ  (oscillante)</option>
+        </select>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--ok);font-weight:700;">ε</span>
+          <input type="range" id="epsSlider" min="0.05" max="1" step="0.05" value="0.25" />
+          <div class="val-badge" id="epsBadge">ε = 0.25</div>
+        </div>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--muted);">n max</span>
+          <input type="range" id="nSlider" min="10" max="40" step="2" value="24" />
+          <div class="val-badge" id="nBadge">n = 24</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="seqSvg" viewBox="0 0 640 360"></svg>
+      </div>
+
+      <div class="panel info-stack">
+        <span id="typeBadge" class="badge conv">Convergente</span>
+
+        <div class="stat-box">
+          <span class="lbl">Comportamento all'infinito</span>
+          <span id="limitText"></span>
+        </div>
+
+        <div class="stat-box" id="nZeroBox">
+          <span class="lbl">Indice di ingresso N(ε)</span>
+          <span id="nZeroText"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>n</th>
+                <th>aₙ</th>
+                <th>|aₙ - L|</th>
+              </tr>
+            </thead>
+            <tbody id="seqTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const SEQS = {
+      inv:    { label: '1 / n', type: 'conv', limit: 0, limitStr: 'lim aₙ = 0', yMin: -0.3, yMax: 1.3, fn: n => 1 / n },
+      lin:    { label: '(2n+1)/n', type: 'conv', limit: 2, limitStr: 'lim aₙ = 2', yMin: 1.2, yMax: 3.3, fn: n => (2 * n + 1) / n },
+      altInv: { label: '(-1)ⁿ / n', type: 'conv', limit: 0, limitStr: 'lim aₙ = 0 (a segni alterni)', yMin: -1.2, yMax: 1.2, fn: n => Math.pow(-1, n) / n },
+      nepero: { label: '(1+1/n)ⁿ', type: 'conv', limit: Math.E, limitStr: 'lim aₙ = e ≈ 2.7183', yMin: 1.8, yMax: 3.1, fn: n => Math.pow(1 + 1 / n, n) },
+      div:    { label: 'n² / 4', type: 'div', limit: null, limitStr: 'lim aₙ = +∞ (divergente)', yMin: 0, yMax: null, fn: n => (n * n) / 4 },
+      osc:    { label: '(-1)ⁿ', type: 'osc', limit: null, limitStr: 'Non esiste (oscilla tra -1 e +1)', yMin: -1.5, yMax: 1.5, fn: n => Math.pow(-1, n) }
+    };
+
+    const seqSelect = document.getElementById('seqSelect');
+    const epsSlider = document.getElementById('epsSlider');
+    const nSlider = document.getElementById('nSlider');
+    const epsBadge = document.getElementById('epsBadge');
+    const nBadge = document.getElementById('nBadge');
+    const seqSvg = document.getElementById('seqSvg');
+    const typeBadge = document.getElementById('typeBadge');
+    const limitText = document.getElementById('limitText');
+    const nZeroText = document.getElementById('nZeroText');
+    const seqTable = document.getElementById('seqTable');
+
+    function render() {
+      const s = SEQS[seqSelect.value];
+      const eps = parseFloat(epsSlider.value);
+      const maxN = parseInt(nSlider.value, 10);
+
+      epsBadge.textContent = `ε = ${eps.toFixed(2)}`;
+      nBadge.textContent = `n = ${maxN}`;
+
+      const badgeMap = { conv: ['conv', 'Convergente'], div: ['div', 'Divergente (+∞)'], osc: ['osc', 'Indeterminata / Oscillante'] };
+      typeBadge.className = 'badge ' + badgeMap[s.type][0];
+      typeBadge.textContent = badgeMap[s.type][1];
+      limitText.textContent = s.limitStr;
+
+      const values = [];
+      for (let n = 1; n <= maxN; n++) values.push({ n, val: s.fn(n) });
+
+      let nZero = null;
+      if (s.type === 'conv') {
+        for (let i = 0; i < values.length; i++) {
+          const allIn = values.slice(i).every(p => Math.abs(p.val - s.limit) < eps);
+          if (allIn) { nZero = values[i].n; break; }
+        }
+        if (nZero !== null) {
+          nZeroText.textContent = `Per ogni n ≥ ${nZero}, |aₙ - L| < ${eps.toFixed(2)}`;
+        } else {
+          nZeroText.textContent = `Oltre n = ${maxN}: aumenta n max o allarga ε.`;
+        }
+      } else if (s.type === 'div') {
+        nZeroText.textContent = 'Non ha limite finito: cresce senza alcun limite superiore.';
+      } else {
+        nZeroText.textContent = 'Non esiste L: i punti continuano a saltare tra -1 e +1.';
+      }
+
+      // Coordinate SVG
+      const W = 640, H = 360;
+      const padL = 52, padR = 24, padT = 22, padB = 38;
+      const yMin = s.yMin;
+      const yMax = s.yMax !== null ? s.yMax : Math.max(...values.map(v => v.val)) * 1.1;
+
+      const sx = n => padL + ((n - 0.5) / (maxN + 0.5)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      seqSvg.innerHTML = '';
+
+      // Fascia epsilon per le convergenti
+      if (s.type === 'conv') {
+        const yTop = Math.min(yMax, s.limit + eps);
+        const yBot = Math.max(yMin, s.limit - eps);
+        seqSvg.appendChild(el('rect', {
+          x: padL, y: sy(yTop), width: W - padL - padR,
+          height: Math.max(0, sy(yBot) - sy(yTop)),
+          fill: 'rgba(16, 185, 129, 0.14)'
+        }));
+        seqSvg.appendChild(el('line', { x1: padL, y1: sy(s.limit), x2: W - padR, y2: sy(s.limit), stroke: '#10b981', 'stroke-dasharray': '6 4', 'stroke-width': 2 }));
+        seqSvg.appendChild(el('text', { x: W - padR - 4, y: sy(s.limit) - 6, fill: '#10b981', 'font-size': 11, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, `L = ${s.limit.toFixed(2)}`));
+      }
+
+      // Assi
+      seqSvg.appendChild(el('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+      seqSvg.appendChild(el('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+
+      // Etichette asse y
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + ((yMax - yMin) / 4) * i;
+        seqSvg.appendChild(el('text', { x: padL - 8, y: sy(yv) + 4, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, yv.toFixed(2)));
+      }
+
+      // Linea asse zero se visibile
+      if (yMin < 0 && yMax > 0) {
+        seqSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#334155', 'stroke-width': 1 }));
+      }
+
+      // Punti della successione
+      values.forEach(p => {
+        const inBand = s.type === 'conv' && Math.abs(p.val - s.limit) < eps;
+        const color = s.type === 'conv' ? (inBand ? '#10b981' : '#38bdf8') : (s.type === 'div' ? '#ef4444' : '#f59e0b');
+        seqSvg.appendChild(el('circle', {
+          cx: sx(p.n), cy: sy(p.val), r: maxN > 30 ? 3.5 : 4.5,
+          fill: color, stroke: '#020617', 'stroke-width': 1
+        }));
+      });
+
+      // Linea verticale N(epsilon)
+      if (nZero !== null) {
+        seqSvg.appendChild(el('line', { x1: sx(nZero), y1: padT, x2: sx(nZero), y2: H - padB, stroke: '#f59e0b', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }));
+        seqSvg.appendChild(el('text', { x: sx(nZero) + 4, y: padT + 14, fill: '#f59e0b', 'font-size': 11, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, `N=${nZero}`));
+      }
+
+      // Tabella valori
+      seqTable.innerHTML = values.map(p => {
+        const dist = s.type === 'conv' ? Math.abs(p.val - s.limit) : null;
+        const inBand = dist !== null && dist < eps;
+        return `<tr class="${inBand ? 'in-band' : ''}">
+          <td>n = ${p.n}</td>
+          <td>${p.val.toFixed(4)}</td>
+          <td>${dist !== null ? dist.toFixed(4) : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    seqSelect.onchange = render;
+    epsSlider.oninput = render;
+    nSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
