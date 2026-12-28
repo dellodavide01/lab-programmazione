@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio di Funzione — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.9rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.94rem;
+    }
+
+    .toggles {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tog-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.38rem 0.8rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .tog-btn.off { opacity: 0.38; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 380px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .row-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .row-card .lbl {
+      display: block;
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .row-card code {
+      font-family: ui-monospace, monospace;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Studio di Funzione</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Dominio, zeri, segno, asintoti, monotonia e concavità sullo stesso grafico</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="controls">
+        <select id="fnSelect">
+          <option value="cubic">f(x) = x³ − 3x</option>
+          <option value="rat1">f(x) = x / (x² − 1)</option>
+          <option value="rat2">f(x) = x² / (x − 1)  (asintoto obliquo)</option>
+          <option value="xexp">f(x) = x · e^(−x)</option>
+        </select>
+
+        <div class="toggles" id="toggles">
+          <button class="tog-btn" data-layer="asintoti"><span class="dot" style="background:#ef4444;"></span>Asintoti</button>
+          <button class="tog-btn" data-layer="zeri"><span class="dot" style="background:#10b981;"></span>Zeri</button>
+          <button class="tog-btn" data-layer="estremi"><span class="dot" style="background:#f59e0b;"></span>Max / Min</button>
+          <button class="tog-btn" data-layer="flessi"><span class="dot" style="background:#a855f7;"></span>Flessi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="sfSvg" viewBox="0 0 640 380"></svg>
+      </div>
+
+      <div class="panel sheet" id="infoSheet"></div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const layers = { asintoti: true, zeri: true, estremi: true, flessi: true };
+
+    const FUNCS = {
+      cubic: {
+        xMin: -3.2, xMax: 3.2, yMin: -4.5, yMax: 4.5,
+        f: x => x * x * x - 3 * x,
+        asymV: [], asymH: null, asymO: null,
+        zeros: [[-Math.sqrt(3), '-√3'], [0, '0'], [Math.sqrt(3), '√3']],
+        extrema: [[-1, 2, 'Max(-1, 2)'], [1, -2, 'Min(1, -2)']],
+        inflections: [[0, 0, 'F(0, 0)']],
+        sheet: [
+          ['Dominio & Simmetrie', 'D = ℝ  |  f(-x) = -f(x) → Dispari'],
+          ['Zeri & Segno', 'Zeri: -√3, 0, √3  |  f(x) > 0 per x ∈ (-√3, 0) ∪ (√3, +∞)'],
+          ['Asintoti', 'Nessuno (lim x→±∞ f(x) = ±∞)'],
+          ['Monotonia (f\' = 3x² - 3)', 'Cresce in (-∞, -1) ∪ (1, +∞); decresce in (-1, 1)'],
+          ['Concavità (f\'\' = 6x)', 'Concava per x < 0, convessa per x > 0; flesso in (0, 0)']
+        ]
+      },
+      rat1: {
+        xMin: -4, xMax: 4, yMin: -5, yMax: 5,
+        f: x => (Math.abs(x * x - 1) < 0.04 ? NaN : x / (x * x - 1)),
+        asymV: [-1, 1], asymH: 0, asymO: null,
+        zeros: [[0, '0']],
+        extrema: [],
+        inflections: [[0, 0, 'F(0, 0)']],
+        sheet: [
+          ['Dominio & Simmetrie', 'D = ℝ \\ {-1, 1}  |  Dispari'],
+          ['Zeri & Segno', 'Zero: x = 0  |  f(x) > 0 per x ∈ (-1, 0) ∪ (1, +∞)'],
+          ['Asintoti', 'Verticali: x = -1, x = 1  |  Orizzontale: y = 0'],
+          ['Monotonia (f\' = -(x²+1)/(x²-1)²)', 'Sempre decrescente su ogni intervallo del dominio'],
+          ['Concavità', 'Flesso in (0, 0); cambia segno attraverso gli asintoti']
+        ]
+      },
+      rat2: {
+        xMin: -3.5, xMax: 5.5, yMin: -5, yMax: 9,
+        f: x => (Math.abs(x - 1) < 0.04 ? NaN : (x * x) / (x - 1)),
+        asymV: [1], asymH: null, asymO: { m: 1, q: 1, label: 'y = x + 1' },
+        zeros: [[0, '0']],
+        extrema: [[0, 0, 'Max(0, 0)'], [2, 4, 'Min(2, 4)']],
+        inflections: [],
+        sheet: [
+          ['Dominio & Simmetrie', 'D = ℝ \\ {1}  |  Né pari né dispari'],
+          ['Zeri & Segno', 'Zero: x = 0 (doppio)  |  f(x) > 0 per x > 1'],
+          ['Asintoti', 'Verticale: x = 1  |  Obliquo: y = x + 1'],
+          ['Monotonia (f\' = x(x-2)/(x-1)²)', 'Max rel. in (0, 0); Min rel. in (2, 4)'],
+          ['Concavità', 'Concava per x < 1; convessa per x > 1']
+        ]
+      },
+      xexp: {
+        xMin: -1.5, xMax: 5.5, yMin: -1.5, yMax: 1.1,
+        f: x => x * Math.exp(-x),
+        asymV: [], asymH: 0, asymO: null,
+        zeros: [[0, '0']],
+        extrema: [[1, Math.exp(-1), 'Max(1, 1/e)']],
+        inflections: [[2, 2 * Math.exp(-2), 'F(2, 2/e²)']],
+        sheet: [
+          ['Dominio & Simmetrie', 'D = ℝ  |  Né pari né dispari'],
+          ['Zeri & Segno', 'Zero: x = 0  |  f(x) > 0 per x > 0'],
+          ['Asintoti', 'Orizzontale per x → +∞: y = 0  (x → -∞: -∞)'],
+          ['Monotonia (f\' = (1-x)e⁻ˣ)', 'Cresce per x < 1; decresce per x > 1; Max in (1, 1/e)'],
+          ['Concavità (f\'\' = (x-2)e⁻ˣ)', 'Concava per x < 2; convessa per x > 2; flesso in (2, 2/e²)']
+        ]
+      }
+    };
+
+    const fnSelect = document.getElementById('fnSelect');
+    const sfSvg = document.getElementById('sfSvg');
+    const infoSheet = document.getElementById('infoSheet');
+
+    document.querySelectorAll('#toggles .tog-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        layers[key] = !layers[key];
+        btn.classList.toggle('off', !layers[key]);
+        render();
+      });
+    });
+
+    function render() {
+      const f = FUNCS[fnSelect.value];
+      const W = 640, H = 380;
+      const padL = 48, padR = 24, padT = 22, padB = 30;
+      const sx = x => padL + ((x - f.xMin) / (f.xMax - f.xMin)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - f.yMin) / (f.yMax - f.yMin)) * (H - padT - padB);
+
+      sfSvg.innerHTML = '';
+
+      // Griglia leggera
+      for (let gx = Math.ceil(f.xMin); gx <= Math.floor(f.xMax); gx++) {
+        sfSvg.appendChild(el('line', { x1: sx(gx), y1: padT, x2: sx(gx), y2: H - padB, stroke: '#1e293b', 'stroke-width': 1 }));
+      }
+      for (let gy = Math.ceil(f.yMin); gy <= Math.floor(f.yMax); gy++) {
+        sfSvg.appendChild(el('line', { x1: padL, y1: sy(gy), x2: W - padR, y2: sy(gy), stroke: '#1e293b', 'stroke-width': 1 }));
+      }
+
+      // Assi
+      if (f.yMin <= 0 && f.yMax >= 0) {
+        sfSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
+      }
+      if (f.xMin <= 0 && f.xMax >= 0) {
+        sfSvg.appendChild(el('line', { x1: sx(0), y1: padT, x2: sx(0), y2: H - padB, stroke: '#64748b', 'stroke-width': 1.5 }));
+      }
+
+      // Asintoti
+      if (layers.asintoti) {
+        f.asymV.forEach(xv => {
+          sfSvg.appendChild(el('line', { x1: sx(xv), y1: padT, x2: sx(xv), y2: H - padB, stroke: '#ef4444', 'stroke-dasharray': '6 4', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: sx(xv) + 4, y: padT + 14, fill: '#ef4444', 'font-size': 10, 'font-family': 'ui-monospace,monospace' }, `x=${xv}`));
+        });
+        if (f.asymH !== null) {
+          sfSvg.appendChild(el('line', { x1: padL, y1: sy(f.asymH), x2: W - padR, y2: sy(f.asymH), stroke: '#ef4444', 'stroke-dasharray': '6 4', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: W - padR - 4, y: sy(f.asymH) - 6, fill: '#ef4444', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, `y=${f.asymH}`));
+        }
+        if (f.asymO !== null) {
+          const { m, q, label } = f.asymO;
+          const x1 = f.xMin, y1 = m * x1 + q;
+          const x2 = f.xMax, y2 = m * x2 + q;
+          sfSvg.appendChild(el('line', { x1: sx(x1), y1: sy(y1), x2: sx(x2), y2: sy(y2), stroke: '#ef4444', 'stroke-dasharray': '6 4', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: sx(f.xMax - 1.2), y: sy(m * (f.xMax - 1.2) + q) - 8, fill: '#ef4444', 'font-size': 10, 'font-family': 'ui-monospace,monospace' }, label));
+        }
+      }
+
+      // Curva f(x) con gestione discontinuità
+      const steps = 360;
+      let pts = [];
+      const flush = () => {
+        if (pts.length > 1) {
+          sfSvg.appendChild(el('polyline', { points: pts.join(' '), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.7 }));
+        }
+        pts = [];
+      };
+      for (let i = 0; i <= steps; i++) {
+        const x = f.xMin + (i / steps) * (f.xMax - f.xMin);
+        const y = f.f(x);
+        if (!Number.isFinite(y) || y < f.yMin - 0.8 || y > f.yMax + 0.8) flush();
+        else pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+      }
+      flush();
+
+      // Zeri
+      if (layers.zeri) {
+        f.zeros.forEach(([x, lbl]) => {
+          sfSvg.appendChild(el('circle', { cx: sx(x), cy: sy(0), r: 5.5, fill: '#10b981', stroke: '#d1fae5', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: sx(x), y: sy(0) + 18, fill: '#6ee7b7', 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, lbl));
+        });
+      }
+
+      // Massimi / Minimi
+      if (layers.estremi) {
+        f.extrema.forEach(([x, y, lbl]) => {
+          sfSvg.appendChild(el('circle', { cx: sx(x), cy: sy(y), r: 6, fill: '#f59e0b', stroke: '#fef3c7', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: sx(x) + 8, y: sy(y) - 8, fill: '#fde68a', 'font-size': 10, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, lbl));
+        });
+      }
+
+      // Flessi
+      if (layers.flessi) {
+        f.inflections.forEach(([x, y, lbl]) => {
+          sfSvg.appendChild(el('circle', { cx: sx(x), cy: sy(y), r: 5.5, fill: '#a855f7', stroke: '#f3e8ff', 'stroke-width': 1.8 }));
+          sfSvg.appendChild(el('text', { x: sx(x) + 8, y: sy(y) + 16, fill: '#e9d5ff', 'font-size': 10, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, lbl));
+        });
+      }
+
+      // Scheda riassuntiva
+      infoSheet.innerHTML = f.sheet.map(([title, body]) => `
+        <div class="row-card">
+          <span class="lbl">${title}</span>
+          <code>${body}</code>
+        </div>
+      `).join('');
+    }
+
+    fnSelect.onchange = render;
+    render();
+  </script>
+</body>
+</html>
