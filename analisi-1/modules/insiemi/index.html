@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insiemi & Relazioni — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+      width: 180px;
+    }
+
+    button.op-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.op-btn:hover { border-color: var(--accent); }
+    button.op-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 300px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .res-box {
+      background: #020617;
+      border: 1px solid var(--ok);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.96rem;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    /* Matrice relazioni */
+    .rel-matrix {
+      display: grid;
+      grid-template-columns: 44px repeat(4, 58px);
+      gap: 6px;
+      justify-content: center;
+      margin: 0.75rem 0;
+    }
+    .m-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .m-cell {
+      height: 52px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+    .m-cell:hover { border-color: var(--accent); }
+    .m-cell.on {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .prop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .prop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.9rem;
+    }
+    .badge {
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.yes {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--ok);
+      border: 1px solid var(--ok);
+    }
+    .badge.no {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--err);
+      border: 1px solid var(--err);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Insiemi &amp; Relazioni</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Diagrammi di Venn e proprietà delle relazioni binarie</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="venn">Diagrammi di Venn</button>
+      <button class="tab-btn" data-tab="rel">Proprietà delle Relazioni</button>
+    </div>
+
+    <!-- TAB 1: VENN -->
+    <section id="tab-venn" class="tab-content active">
+      <div class="panel">
+        <div class="controls" style="justify-content: space-between;">
+          <div class="controls">
+            <label style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--accent);">A = {
+              <input type="text" id="inputA" value="1, 2, 3, 4" /> }
+            </label>
+            <label style="font-family:ui-monospace,monospace;font-size:0.88rem;color:#a855f7;">B = {
+              <input type="text" id="inputB" value="3, 4, 5, 6" /> }
+            </label>
+          </div>
+          <div class="controls" id="vennOps">
+            <button class="op-btn active" data-op="union">A ∪ B</button>
+            <button class="op-btn" data-op="inter">A ∩ B</button>
+            <button class="op-btn" data-op="diffAB">A \ B</button>
+            <button class="op-btn" data-op="diffBA">B \ A</button>
+            <button class="op-btn" data-op="sym">A △ B</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <svg id="vennSvg" viewBox="0 0 460 300"></svg>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.85rem;justify-content:center;">
+          <p class="desc" id="vennDef"></p>
+          <div class="res-box" id="vennRes"></div>
+          <div class="desc" style="font-family:ui-monospace,monospace;font-size:0.84rem;" id="vennCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RELAZIONI -->
+    <section id="tab-rel" class="tab-content">
+      <div class="panel">
+        <div class="controls" style="justify-content: space-between;">
+          <p class="desc">Clicca le celle <strong>(x, y)</strong> della matrice su <code>A = {1, 2, 3, 4}</code> per attivare/disattivare la coppia <code>x R y</code>, oppure scegli un preset:</p>
+          <div class="controls">
+            <button class="op-btn" id="preEq">=</button>
+            <button class="op-btn" id="preLt">&lt;</button>
+            <button class="op-btn" id="preLe">&le;</button>
+            <button class="op-btn" id="preDiv">x | y</button>
+            <button class="op-btn" id="preClear">Svuota</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex;flex-direction:column;align-items:center;">
+          <div class="rel-matrix" id="relMatrix"></div>
+          <p class="desc" style="font-size:0.82rem;margin-top:0.5rem;">Righe = <code>x</code> &nbsp;|&nbsp; Colonne = <code>y</code> &nbsp;(1 significa <code>x R y</code>)</p>
+        </div>
+
+        <div class="panel prop-list" id="propList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ================= 1. VENN =================
+    const inputA = document.getElementById('inputA');
+    const inputB = document.getElementById('inputB');
+    const vennSvg = document.getElementById('vennSvg');
+    const vennDef = document.getElementById('vennDef');
+    const vennRes = document.getElementById('vennRes');
+    const vennCard = document.getElementById('vennCard');
+    let vennOp = 'union';
+
+    const OP_INFO = {
+      union:  { label: 'A ∪ B', desc: 'Unione: tutti gli elementi che appartengono ad A, a B o a entrambi.' },
+      inter:  { label: 'A ∩ B', desc: 'Intersezione: solo gli elementi comuni sia ad A che a B.' },
+      diffAB: { label: 'A \\ B', desc: 'Differenza: elementi che appartengono ad A ma NON a B.' },
+      diffBA: { label: 'B \\ A', desc: 'Differenza: elementi che appartengono a B ma NON ad A.' },
+      sym:    { label: 'A △ B', desc: 'Differenza simmetrica: elementi che appartengono esattamente a uno solo dei due insiemi.' }
+    };
+
+    function parseSet(str) {
+      return [...new Set(str.split(/[,\s]+/).map(s => s.trim()).filter(Boolean))];
+    }
+
+    function renderVenn() {
+      const A = parseSet(inputA.value);
+      const B = parseSet(inputB.value);
+      const setA = new Set(A);
+      const setB = new Set(B);
+
+      const onlyA = A.filter(x => !setB.has(x));
+      const both  = A.filter(x => setB.has(x));
+      const onlyB = B.filter(x => !setA.has(x));
+
+      let result = [];
+      let fillLeft = false, fillMid = false, fillRight = false;
+      if (vennOp === 'union')  { result = [...onlyA, ...both, ...onlyB]; fillLeft = fillMid = fillRight = true; }
+      if (vennOp === 'inter')  { result = both; fillMid = true; }
+      if (vennOp === 'diffAB') { result = onlyA; fillLeft = true; }
+      if (vennOp === 'diffBA') { result = onlyB; fillRight = true; }
+      if (vennOp === 'sym')    { result = [...onlyA, ...onlyB]; fillLeft = fillRight = true; }
+
+      vennDef.textContent = OP_INFO[vennOp].desc;
+      vennRes.textContent = `${OP_INFO[vennOp].label} = { ${result.join(', ')} }`;
+      vennCard.textContent = `Cardinalità: |A| = ${A.length}, |B| = ${B.length}, |${OP_INFO[vennOp].label}| = ${result.length}`;
+
+      // Disegno Venn con clipPath per l'intersezione
+      vennSvg.innerHTML = '';
+      const defs = el('defs');
+      const cpA = el('clipPath', { id: 'clipA' });
+      cpA.appendChild(el('circle', { cx: 185, cy: 155, r: 95 }));
+      defs.appendChild(cpA);
+      vennSvg.appendChild(defs);
+
+      // Riempimenti base
+      if (fillLeft) {
+        vennSvg.appendChild(el('circle', { cx: 185, cy: 155, r: 95, fill: 'rgba(56,189,248,0.28)' }));
+      }
+      if (fillRight) {
+        vennSvg.appendChild(el('circle', { cx: 275, cy: 155, r: 95, fill: 'rgba(168,85,247,0.28)' }));
+      }
+      // Pulizia intersezione se non selezionata
+      if (!fillMid) {
+        vennSvg.appendChild(el('circle', { cx: 275, cy: 155, r: 95, fill: '#020617', 'clip-path': 'url(#clipA)' }));
+      } else {
+        vennSvg.appendChild(el('circle', { cx: 275, cy: 155, r: 95, fill: 'rgba(16,185,129,0.42)', 'clip-path': 'url(#clipA)' }));
+      }
+
+      // Bordi cerchi
+      vennSvg.appendChild(el('circle', { cx: 185, cy: 155, r: 95, fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.5 }));
+      vennSvg.appendChild(el('circle', { cx: 275, cy: 155, r: 95, fill: 'none', stroke: '#a855f7', 'stroke-width': 2.5 }));
+
+      // Etichette A, B
+      vennSvg.appendChild(el('text', { x: 140, y: 45, fill: '#38bdf8', 'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, 'A'));
+      vennSvg.appendChild(el('text', { x: 315, y: 45, fill: '#a855f7', 'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, 'B'));
+
+      // Elementi testuali nelle regioni
+      const drawList = (arr, x, yStart) => {
+        arr.slice(0, 6).forEach((item, i) => {
+          vennSvg.appendChild(el('text', {
+            x, y: yStart + i * 20, fill: '#f8fafc', 'font-size': 13, 'font-weight': 700,
+            'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace'
+          }, item));
+        });
+      };
+      drawList(onlyA, 140, 130);
+      drawList(both,  230, 130);
+      drawList(onlyB, 320, 130);
+    }
+
+    document.querySelectorAll('#vennOps .op-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#vennOps .op-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        vennOp = btn.dataset.op;
+        renderVenn();
+      });
+    });
+    inputA.addEventListener('input', renderVenn);
+    inputB.addEventListener('input', renderVenn);
+    renderVenn();
+
+    // ================= 2. RELAZIONI =================
+    const N = 4;
+    let M = Array.from({ length: N }, () => Array(N).fill(false));
+    const relMatrix = document.getElementById('relMatrix');
+    const propList = document.getElementById('propList');
+
+    function setPreset(fn) {
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          M[i][j] = Boolean(fn(i + 1, j + 1));
+        }
+      }
+      renderRel();
+    }
+
+    function checkProperties() {
+      let refl = true, sym = true, antisym = true, trans = true;
+      for (let i = 0; i < N; i++) {
+        if (!M[i][i]) refl = false;
+        for (let j = 0; j < N; j++) {
+          if (M[i][j] !== M[j][i]) sym = false;
+          if (i !== j && M[i][j] && M[j][i]) antisym = false;
+          if (M[i][j]) {
+            for (let k = 0; k < N; k++) {
+              if (M[j][k] && !M[i][k]) trans = false;
+            }
+          }
+        }
+      }
+      return {
+        refl, sym, antisym, trans,
+        equiv: refl && sym && trans,
+        order: refl && antisym && trans
+      };
+    }
+
+    function renderRel() {
+      relMatrix.innerHTML = '<div class="m-head"></div>';
+      for (let j = 1; j <= N; j++) {
+        relMatrix.innerHTML += `<div class="m-head">${j}</div>`;
+      }
+      for (let i = 0; i < N; i++) {
+        const h = document.createElement('div');
+        h.className = 'm-head';
+        h.textContent = i + 1;
+        relMatrix.appendChild(h);
+        for (let j = 0; j < N; j++) {
+          const btn = document.createElement('button');
+          btn.className = 'm-cell' + (M[i][j] ? ' on' : '');
+          btn.textContent = M[i][j] ? '1' : '0';
+          btn.onclick = () => { M[i][j] = !M[i][j]; renderRel(); };
+          relMatrix.appendChild(btn);
+        }
+      }
+
+      const p = checkProperties();
+      const rows = [
+        ['Riflessiva (∀x: xRx)', p.refl],
+        ['Simmetrica (xRy ⇒ yRx)', p.sym],
+        ['Antisimmetrica (xRy ∧ yRx ⇒ x=y)', p.antisym],
+        ['Transitiva (xRy ∧ yRz ⇒ xRz)', p.trans],
+        ['⇒ Relazione di Equivalenza', p.equiv],
+        ['⇒ Relazione d’Ordine Parziale', p.order]
+      ];
+      propList.innerHTML = rows.map(([label, ok]) => `
+        <div class="prop-row">
+          <span>${label}</span>
+          <span class="badge ${ok ? 'yes' : 'no'}">${ok ? 'SÌ' : 'NO'}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('preEq').onclick = () => setPreset((x, y) => x === y);
+    document.getElementById('preLt').onclick = () => setPreset((x, y) => x < y);
+    document.getElementById('preLe').onclick = () => setPreset((x, y) => x <= y);
+    document.getElementById('preDiv').onclick = () => setPreset((x, y) => y % x === 0);
+    document.getElementById('preClear').onclick = () => setPreset(() => false);
+
+    setPreset((x, y) => x <= y);
+  </script>
+</body>
+</html>
