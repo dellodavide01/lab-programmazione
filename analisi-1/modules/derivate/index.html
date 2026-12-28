@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Derivate & Retta Tangente — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 210px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.inc  { background: rgba(16,185,129,0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge.dec  { background: rgba(239,68,68,0.16); color: var(--err); border: 1px solid var(--err); }
+    .badge.stat { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid var(--warn); }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .stat-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Derivate &amp; Retta Tangente</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Rapporto incrementale: dalla retta secante alla tangente</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Significato geometrico:</strong> la derivata <code>f'(x₀)</code> è il coefficiente angolare della <strong>retta tangente</strong> in <code>x₀</code>.
+        Riduci lo slider <strong>h → 0</strong> per osservare la <em>retta secante</em> (gialla tratteggiata) avvicinarsi fino a coincidere con la tangente (verde).
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <select id="fnSelect">
+          <option value="quad">f(x) = x²   |   f'(x) = 2x</option>
+          <option value="cubic">f(x) = x³ - 3x   |   f'(x) = 3x² - 3</option>
+          <option value="sin">f(x) = sin(x)   |   f'(x) = cos(x)</option>
+          <option value="exp">f(x) = e^(0.5x)   |   f'(x) = 0.5·e^(0.5x)</option>
+          <option value="ln">f(x) = ln(x + 3)   |   f'(x) = 1/(x + 3)</option>
+        </select>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--ok);font-weight:700;">x₀</span>
+          <input type="range" id="x0Slider" min="-2.2" max="2.2" step="0.1" value="1" />
+          <div class="val-badge" id="x0Badge">x₀ = 1.0</div>
+        </div>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;">h</span>
+          <input type="range" id="hSlider" min="0.05" max="1.6" step="0.05" value="1.0" />
+          <div class="val-badge" id="hBadge">h = 1.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="drvSvg" viewBox="0 0 640 360"></svg>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#38bdf8;"></span>f(x)</span>
+          <span class="leg-item"><span class="swatch" style="background:#10b981;"></span>Retta tangente</span>
+          <span class="leg-item"><span class="swatch" style="background:#f59e0b;"></span>Retta secante (con h)</span>
+        </div>
+      </div>
+
+      <div class="panel info-stack">
+        <span id="monoBadge" class="badge inc">Crescente</span>
+
+        <div class="stat-box">
+          <span class="lbl">Derivata esatta f'(x₀)</span>
+          <span id="exactDeriv"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Rapporto incrementale (secante)</span>
+          <span id="secSlope"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Errore |m_sec − f'(x₀)|</span>
+          <span id="errVal"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Equazione retta tangente</span>
+          <span id="tanEq"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const FUNCS = {
+      quad:  { label: 'x²',       xMin: -3.2, xMax: 3.2, yMin: -1.5, yMax: 7.5,  f: x => x * x,               df: x => 2 * x },
+      cubic: { label: 'x³ - 3x',  xMin: -2.8, xMax: 2.8, yMin: -4.5, yMax: 4.5,  f: x => x*x*x - 3*x,         df: x => 3*x*x - 3 },
+      sin:   { label: 'sin(x)',   xMin: -3.8, xMax: 3.8, yMin: -1.8, yMax: 1.8,  f: x => Math.sin(x),         df: x => Math.cos(x) },
+      exp:   { label: 'e^(0.5x)', xMin: -3.2, xMax: 3.2, yMin: -0.5, yMax: 4.8,  f: x => Math.exp(0.5 * x),   df: x => 0.5 * Math.exp(0.5 * x) },
+      ln:    { label: 'ln(x+3)',  xMin: -2.6, xMax: 3.8, yMin: -1.2, yMax: 2.6,  f: x => Math.log(x + 3),     df: x => 1 / (x + 3) }
+    };
+
+    const fnSelect = document.getElementById('fnSelect');
+    const x0Slider = document.getElementById('x0Slider');
+    const hSlider = document.getElementById('hSlider');
+    const x0Badge = document.getElementById('x0Badge');
+    const hBadge = document.getElementById('hBadge');
+    const drvSvg = document.getElementById('drvSvg');
+    const monoBadge = document.getElementById('monoBadge');
+    const exactDeriv = document.getElementById('exactDeriv');
+    const secSlope = document.getElementById('secSlope');
+    const errVal = document.getElementById('errVal');
+    const tanEq = document.getElementById('tanEq');
+
+    function render() {
+      const fnObj = FUNCS[fnSelect.value];
+      const x0 = parseFloat(x0Slider.value);
+      const h = parseFloat(hSlider.value);
+      const x1 = x0 + h;
+
+      x0Badge.textContent = `x₀ = ${x0.toFixed(1)}`;
+      hBadge.textContent = `h = ${h.toFixed(2)}`;
+
+      const y0 = fnObj.f(x0);
+      const y1 = fnObj.f(x1);
+      const mTan = fnObj.df(x0);
+      const mSec = (y1 - y0) / h;
+      const err = Math.abs(mSec - mTan);
+
+      if (Math.abs(mTan) < 0.08) {
+        monoBadge.className = 'badge stat';
+        monoBadge.textContent = 'Punto stazionario (f\' ≈ 0)';
+      } else if (mTan > 0) {
+        monoBadge.className = 'badge inc';
+        monoBadge.textContent = 'Crescente (f\' > 0)';
+      } else {
+        monoBadge.className = 'badge dec';
+        monoBadge.textContent = 'Decrescente (f\' < 0)';
+      }
+
+      exactDeriv.textContent = `f'(${x0.toFixed(1)}) = ${mTan.toFixed(3)}`;
+      secSlope.textContent = `(f(${x1.toFixed(2)}) − f(${x0.toFixed(1)})) / ${h.toFixed(2)} = ${mSec.toFixed(3)}`;
+      errVal.textContent = `${err.toFixed(4)}`;
+
+      const q = y0 - mTan * x0;
+      const qSign = q >= 0 ? '+' : '−';
+      tanEq.textContent = `y = ${mTan.toFixed(2)}x ${qSign} ${Math.abs(q).toFixed(2)}`;
+
+      // Disegno SVG
+      const W = 640, H = 360;
+      const padL = 50, padR = 24, padT = 20, padB = 32;
+      const sx = x => padL + ((x - fnObj.xMin) / (fnObj.xMax - fnObj.xMin)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - fnObj.yMin) / (fnObj.yMax - fnObj.yMin)) * (H - padT - padB);
+
+      drvSvg.innerHTML = '';
+
+      // Griglia leggera
+      for (let gx = Math.ceil(fnObj.xMin); gx <= Math.floor(fnObj.xMax); gx++) {
+        drvSvg.appendChild(el('line', { x1: sx(gx), y1: padT, x2: sx(gx), y2: H - padB, stroke: '#1e293b', 'stroke-width': 1 }));
+      }
+      // Assi
+      if (fnObj.yMin <= 0 && fnObj.yMax >= 0) {
+        drvSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#475569', 'stroke-width': 1.5 }));
+      }
+      if (fnObj.xMin <= 0 && fnObj.xMax >= 0) {
+        drvSvg.appendChild(el('line', { x1: sx(0), y1: padT, x2: sx(0), y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+      }
+
+      // Curva f(x)
+      const pts = [];
+      const steps = 260;
+      for (let i = 0; i <= steps; i++) {
+        const x = fnObj.xMin + (i / steps) * (fnObj.xMax - fnObj.xMin);
+        const y = fnObj.f(x);
+        if (Number.isFinite(y) && y >= fnObj.yMin - 1 && y <= fnObj.yMax + 1) {
+          pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+        }
+      }
+      drvSvg.appendChild(el('polyline', { points: pts.join(' '), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.7 }));
+
+      // Retta tangente (verde)
+      const tx1 = fnObj.xMin, ty1 = y0 + mTan * (tx1 - x0);
+      const tx2 = fnObj.xMax, ty2 = y0 + mTan * (tx2 - x0);
+      drvSvg.appendChild(el('line', { x1: sx(tx1), y1: sy(ty1), x2: sx(tx2), y2: sy(ty2), stroke: '#10b981', 'stroke-width': 2.2 }));
+
+      // Retta secante (gialla tratteggiata)
+      const sx1 = fnObj.xMin, sy1 = y0 + mSec * (sx1 - x0);
+      const sx2 = fnObj.xMax, sy2 = y0 + mSec * (sx2 - x0);
+      drvSvg.appendChild(el('line', { x1: sx(sx1), y1: sy(sy1), x2: sx(sx2), y2: sy(sy2), stroke: '#f59e0b', 'stroke-dasharray': '6 4', 'stroke-width': 2.2 }));
+
+      // Punti P(x0, y0) e Q(x0+h, y1)
+      drvSvg.appendChild(el('circle', { cx: sx(x0), cy: sy(y0), r: 6, fill: '#10b981', stroke: '#d1fae5', 'stroke-width': 2 }));
+      drvSvg.appendChild(el('circle', { cx: sx(x1), cy: sy(y1), r: 5.5, fill: '#f59e0b', stroke: '#fef3c7', 'stroke-width': 2 }));
+    }
+
+    fnSelect.onchange = render;
+    x0Slider.oninput = render;
+    hSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
