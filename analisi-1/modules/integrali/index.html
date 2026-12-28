@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrali & Somme di Riemann — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+    }
+
+    .mode-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 220px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .stat-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+    .stat-box.exact { border-color: var(--ok); }
+    .stat-box.approx { border-color: var(--warn); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Integrali &amp; Somme di Riemann</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Approssimazione dell'area sottesa alla curva al crescere di n</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Integrale definito:</strong> dividi l'intervallo <code>[a, b]</code> in <code>n</code> sotto-intervalli di ampiezza <code>Δx = (b − a) / n</code>.
+        Aumenta <strong>n</strong> con lo slider e confronta la somma dei rettangoli (sinistra, destra o punto medio) con il valore esatto dell'integrale.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <select id="fnSelect">
+          <option value="quad">f(x) = x²   su [0, 3]</option>
+          <option value="sin">f(x) = sin(x)   su [0, π]</option>
+          <option value="exp">f(x) = eˣ   su [0, 2]</option>
+          <option value="inv">f(x) = 1 / x   su [1, 4]</option>
+        </select>
+
+        <div class="mode-group" id="modeGroup">
+          <button class="mode-btn active" data-mode="left">Sinistra</button>
+          <button class="mode-btn" data-mode="mid">Punto medio</button>
+          <button class="mode-btn" data-mode="right">Destra</button>
+        </div>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;">n</span>
+          <input type="range" id="nSlider" min="2" max="50" step="1" value="8" />
+          <div class="val-badge" id="nBadge">n = 8</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="intSvg" viewBox="0 0 640 360"></svg>
+      </div>
+
+      <div class="panel info-stack">
+        <div class="stat-box approx">
+          <span class="lbl">Somma di Riemann (Sₙ)</span>
+          <span id="approxVal" style="color:var(--warn);font-weight:700;font-size:1.15rem;"></span>
+        </div>
+
+        <div class="stat-box exact">
+          <span class="lbl">Integrale esatto ∫ f(x) dx</span>
+          <span id="exactVal" style="color:var(--ok);font-weight:700;font-size:1.15rem;"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Errore assoluto |Sₙ − I|</span>
+          <span id="errVal"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Ampiezza sotto-intervallo Δx</span>
+          <span id="dxVal"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const FUNCS = {
+      quad: { a: 0, b: 3,       yMax: 9.8,  f: x => x * x,       exact: 9 },
+      sin:  { a: 0, b: Math.PI, yMax: 1.25, f: x => Math.sin(x), exact: 2 },
+      exp:  { a: 0, b: 2,       yMax: 8.2,  f: x => Math.exp(x), exact: Math.exp(2) - 1 },
+      inv:  { a: 1, b: 4,       yMax: 1.2,  f: x => 1 / x,       exact: Math.log(4) }
+    };
+
+    const fnSelect = document.getElementById('fnSelect');
+    const nSlider = document.getElementById('nSlider');
+    const nBadge = document.getElementById('nBadge');
+    const intSvg = document.getElementById('intSvg');
+    const approxVal = document.getElementById('approxVal');
+    const exactVal = document.getElementById('exactVal');
+    const errVal = document.getElementById('errVal');
+    const dxVal = document.getElementById('dxVal');
+
+    let mode = 'left';
+
+    document.querySelectorAll('#modeGroup .mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeGroup .mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    function render() {
+      const f = FUNCS[fnSelect.value];
+      const n = parseInt(nSlider.value, 10);
+      const dx = (f.b - f.a) / n;
+      nBadge.textContent = `n = ${n}`;
+
+      const W = 640, H = 360;
+      const padL = 48, padR = 26, padT = 22, padB = 34;
+      const sx = x => padL + ((x - f.a) / (f.b - f.a)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - (y / f.yMax) * (H - padT - padB);
+
+      intSvg.innerHTML = '';
+
+      // Rettangoli di Riemann
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const xL = f.a + i * dx;
+        const xR = xL + dx;
+        const xSample = mode === 'left' ? xL : (mode === 'right' ? xR : (xL + xR) / 2);
+        const hVal = f.f(xSample);
+        sum += hVal * dx;
+
+        intSvg.appendChild(el('rect', {
+          x: sx(xL),
+          y: sy(hVal),
+          width: Math.max(0.5, sx(xR) - sx(xL)),
+          height: Math.max(0, sy(0) - sy(hVal)),
+          fill: 'rgba(245, 158, 11, 0.24)',
+          stroke: '#f59e0b',
+          'stroke-width': n > 30 ? 0.6 : 1.1
+        }));
+      }
+
+      // Assi
+      intSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
+      intSvg.appendChild(el('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b', 'stroke-width': 1.5 }));
+
+      // Curva f(x)
+      const pts = [];
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const x = f.a + (i / steps) * (f.b - f.a);
+        pts.push(`${sx(x).toFixed(1)},${sy(f.f(x)).toFixed(1)}`);
+      }
+      intSvg.appendChild(el('polyline', {
+        points: pts.join(' '),
+        fill: 'none',
+        stroke: '#38bdf8',
+        'stroke-width': 2.8
+      }));
+
+      // Etichette estremi
+      intSvg.appendChild(el('text', { x: sx(f.a), y: H - 14, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, f.a.toFixed(1)));
+      intSvg.appendChild(el('text', { x: sx(f.b), y: H - 14, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, f.b === Math.PI ? 'π' : f.b.toFixed(1)));
+
+      approxVal.textContent = sum.toFixed(5);
+      exactVal.textContent = f.exact.toFixed(5);
+      errVal.textContent = Math.abs(sum - f.exact).toFixed(5);
+      dxVal.textContent = `Δx = ${dx.toFixed(4)}`;
+    }
+
+    fnSelect.onchange = render;
+    nSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
