@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serie Numeriche — Lab Analisi 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 240px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.conv { background: rgba(16,185,129,0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge.div  { background: rgba(239,68,68,0.16); color: var(--err); border: 1px solid var(--err); }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .stat-box .lbl {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Serie Numeriche</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Somme parziali Sₙ, termine generale aₙ e criteri di convergenza</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <p class="desc">
+        <strong>Come leggere il grafico:</strong> una serie converge se la successione delle <em>somme parziali</em> <code>Sₙ = a₁ + a₂ + ... + aₙ</code> (linea azzurra) si avvicina a un valore finito <code>S</code> (linea verde tratteggiata).
+        Nota come nella <strong>serie armonica</strong> <code>aₙ = 1/n</code> tenda a zero, ma la somma <code>Sₙ</code> continui comunque a crescere senza limiti!
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <select id="serSelect">
+          <option value="harm">Σ 1/n   (Armonica — diverge)</option>
+          <option value="basel">Σ 1/n²   (p-serie, p=2 → π²/6)</option>
+          <option value="geom">Σ (1/2)ⁿ   (Geometrica → 1)</option>
+          <option value="alt">Σ (-1)ⁿ⁺¹/n   (Armonica alternata → ln 2)</option>
+          <option value="tel">Σ 1/(n(n+1))   (Telescopica → 1)</option>
+        </select>
+
+        <div class="slider-wrap">
+          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;">N</span>
+          <input type="range" id="nSlider" min="5" max="60" step="1" value="25" />
+          <div class="val-badge" id="nBadge">N = 25</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <svg id="serSvg" viewBox="0 0 640 360"></svg>
+        <div class="legend">
+          <span class="leg-item"><span class="swatch" style="background:#38bdf8;"></span>Somme parziali Sₙ</span>
+          <span class="leg-item"><span class="swatch" style="background:rgba(245,158,11,0.75);height:8px;width:6px;"></span>Termine generale aₙ</span>
+          <span class="leg-item"><span class="swatch" style="background:#10b981;"></span>Somma limite S</span>
+        </div>
+      </div>
+
+      <div class="panel info-stack">
+        <span id="typeBadge" class="badge div">Divergente</span>
+
+        <div class="stat-box">
+          <span class="lbl">Comportamento &amp; Criterio</span>
+          <span id="serDesc"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Somma parziale attuale S_N</span>
+          <span id="snVal" style="color:var(--accent);font-weight:700;font-size:1.1rem;"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Ultimo termine aggiunto a_N</span>
+          <span id="anVal" style="color:var(--warn);font-weight:700;"></span>
+        </div>
+
+        <div class="stat-box">
+          <span class="lbl">Distanza residua |S_N − S|</span>
+          <span id="errVal"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const SERIES = {
+      harm: {
+        conv: false, sum: null,
+        desc: 'Diverge a +∞. È la serie armonica (p-serie con p = 1): la condizione necessaria aₙ → 0 è soddisfatta, ma non basta!',
+        term: n => 1 / n
+      },
+      basel: {
+        conv: true, sum: (Math.PI * Math.PI) / 6,
+        desc: 'Converge a π²/6 ≈ 1.6449. È una p-serie con p = 2 > 1 (problema di Basilea).',
+        term: n => 1 / (n * n)
+      },
+      geom: {
+        conv: true, sum: 1,
+        desc: 'Converge a 1. Serie geometrica con ragione |q| = 1/2 < 1 (somma q/(1-q) partendo da n = 1).',
+        term: n => Math.pow(0.5, n)
+      },
+      alt: {
+        conv: true, sum: Math.log(2),
+        desc: 'Converge a ln(2) ≈ 0.6931 per il criterio di Leibniz (termini a segni alterni decrescenti a 0).',
+        term: n => Math.pow(-1, n + 1) / n
+      },
+      tel: {
+        conv: true, sum: 1,
+        desc: 'Converge a 1. Serie telescopica di Mengoli: 1/(n(n+1)) = 1/n − 1/(n+1), i termini intermedi si elidono.',
+        term: n => 1 / (n * (n + 1))
+      }
+    };
+
+    const serSelect = document.getElementById('serSelect');
+    const nSlider = document.getElementById('nSlider');
+    const nBadge = document.getElementById('nBadge');
+    const serSvg = document.getElementById('serSvg');
+    const typeBadge = document.getElementById('typeBadge');
+    const serDesc = document.getElementById('serDesc');
+    const snVal = document.getElementById('snVal');
+    const anVal = document.getElementById('anVal');
+    const errVal = document.getElementById('errVal');
+
+    function render() {
+      const s = SERIES[serSelect.value];
+      const N = parseInt(nSlider.value, 10);
+      nBadge.textContent = `N = ${N}`;
+
+      typeBadge.className = 'badge ' + (s.conv ? 'conv' : 'div');
+      typeBadge.textContent = s.conv ? 'Convergente' : 'Divergente (+∞)';
+      serDesc.textContent = s.desc;
+
+      const terms = [];
+      const partials = [];
+      let acc = 0;
+      for (let n = 1; n <= N; n++) {
+        const a = s.term(n);
+        acc += a;
+        terms.push(a);
+        partials.push(acc);
+      }
+
+      const lastA = terms[terms.length - 1];
+      const lastS = partials[partials.length - 1];
+      snVal.textContent = `S_${N} = ${lastS.toFixed(5)}`;
+      anVal.textContent = `a_${N} = ${lastA.toFixed(5)}`;
+      errVal.textContent = s.conv ? Math.abs(lastS - s.sum).toFixed(5) : '∞ (non converge)';
+
+      // Coordinate SVG
+      const W = 640, H = 360;
+      const padL = 50, padR = 24, padT = 22, padB = 34;
+
+      const allY = [...partials, ...terms, 0];
+      if (s.conv) allY.push(s.sum);
+      const rawMin = Math.min(...allY);
+      const rawMax = Math.max(...allY);
+      const span = Math.max(0.5, rawMax - rawMin);
+      const yMin = rawMin - span * 0.1;
+      const yMax = rawMax + span * 0.12;
+
+      const sx = n => padL + ((n - 0.5) / (N + 0.5)) * (W - padL - padR);
+      const sy = y => padT + (H - padT - padB) - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      serSvg.innerHTML = '';
+
+      // Assi
+      serSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#475569', 'stroke-width': 1.5 }));
+      serSvg.appendChild(el('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#475569', 'stroke-width': 1.5 }));
+
+      // Etichette asse y
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + ((yMax - yMin) / 4) * i;
+        serSvg.appendChild(el('text', { x: padL - 8, y: sy(yv) + 4, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace,monospace' }, yv.toFixed(2)));
+      }
+
+      // Linea limite S se convergente
+      if (s.conv) {
+        serSvg.appendChild(el('line', {
+          x1: padL, y1: sy(s.sum), x2: W - padR, y2: sy(s.sum),
+          stroke: '#10b981', 'stroke-dasharray': '6 4', 'stroke-width': 2
+        }));
+        serSvg.appendChild(el('text', {
+          x: W - padR - 4, y: sy(s.sum) - 6, fill: '#10b981', 'font-size': 11,
+          'text-anchor': 'end', 'font-family': 'ui-monospace,monospace'
+        }, `S = ${s.sum.toFixed(4)}`));
+      }
+
+      // Barre termine generale a_n
+      const barW = Math.max(2, Math.min(10, (W - padL - padR) / (N * 1.8)));
+      terms.forEach((a, i) => {
+        const n = i + 1;
+        const yTop = a >= 0 ? sy(a) : sy(0);
+        const h = Math.max(1, Math.abs(sy(a) - sy(0)));
+        serSvg.appendChild(el('rect', {
+          x: sx(n) - barW / 2, y: yTop, width: barW, height: h,
+          fill: 'rgba(245, 158, 11, 0.55)', rx: 1
+        }));
+      });
+
+      // Spezzata e punti somme parziali S_n
+      const pts = partials.map((S, i) => `${sx(i + 1).toFixed(1)},${sy(S).toFixed(1)}`);
+      serSvg.appendChild(el('polyline', {
+        points: pts.join(' '), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.2
+      }));
+      partials.forEach((S, i) => {
+        serSvg.appendChild(el('circle', {
+          cx: sx(i + 1), cy: sy(S), r: N > 40 ? 2.5 : 3.5,
+          fill: '#38bdf8', stroke: '#020617', 'stroke-width': 0.8
+        }));
+      });
+    }
+
+    serSelect.onchange = render;
+    nSlider.oninput = render;
+    render();
+  </script>
+</body>
+</html>
