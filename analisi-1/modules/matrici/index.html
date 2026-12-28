@@ -17,9 +17,7 @@
       --err: #ef4444;
       --purple: #a855f7;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; } 
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -28,7 +26,6 @@
       display: flex;
       flex-direction: column;
     }
-
     header {
       padding: 1.25rem 1.5rem;
       border-bottom: 1px solid var(--border);
@@ -38,15 +35,8 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
-
-    .back-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-    }
+    .back-link { color: var(--accent); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
     .back-link:hover { text-decoration: underline; }
-
     main {
       max-width: 1120px;
       width: 100%;
@@ -57,9 +47,7 @@
       gap: 1.2rem;
       flex: 1;
     }
-
     .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-
     .tab-btn {
       background: var(--surface);
       color: var(--muted);
@@ -69,24 +57,16 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
     .tab-content { display: none; flex-direction: column; gap: 1rem; }
     .tab-content.active { display: flex; }
-
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.15rem 1.25rem;
     }
-
     .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
-
     .matrices-row {
       display: flex;
       gap: 2rem;
@@ -94,27 +74,9 @@
       align-items: flex-start;
       justify-content: center;
     }
-
-    .mat-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .mat-head {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .mat-label {
-      font-family: ui-monospace, monospace;
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--accent);
-    }
-
+    .mat-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+    .mat-head { display: flex; align-items: center; gap: 0.65rem; }
+    .mat-label { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.95rem; color: var(--accent); }
     select.dim-select {
       background: var(--bg);
       color: var(--text);
@@ -125,7 +87,6 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-
     .mat-bracket {
       display: grid;
       gap: 7px;
@@ -135,7 +96,6 @@
       border-radius: 8px;
       background: #020617;
     }
-
     .mat-bracket input {
       width: 56px;
       height: 40px;
@@ -148,14 +108,7 @@
       font-size: 0.95rem;
       font-weight: 700;
     }
-
-    .controls {
-      display: flex;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
+    .controls { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
     button.op-btn {
       background: var(--bg);
       color: var(--text);
@@ -168,12 +121,7 @@
       cursor: pointer;
     }
     button.op-btn:hover { border-color: var(--accent); }
-    button.op-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-
+    button.op-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
     .result-box {
       background: #020617;
       border: 1px solid var(--ok);
@@ -186,22 +134,9 @@
       white-space: pre-wrap;
       overflow-x: auto;
     }
-
-    .result-box.err {
-      border-color: var(--err);
-      color: #fecaca;
-    }
-
-    /* Sistemi lineari */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 1rem;
-    }
-    @media (max-width: 820px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
+    .result-box.err { border-color: var(--err); color: #fecaca; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
     .eq-row {
       display: flex;
       align-items: center;
@@ -211,7 +146,6 @@
       margin-bottom: 0.65rem;
       flex-wrap: wrap;
     }
-
     .eq-row input {
       width: 62px;
       background: #020617;
@@ -224,16 +158,7 @@
       font-size: 0.95rem;
       font-weight: 700;
     }
-
-    svg {
-      display: block;
-      width: 100%;
-      height: 310px;
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
+    svg { display: block; width: 100%; height: 310px; background: #020617; border: 1px solid var(--border); border-radius: 10px; }
     .badge {
       display: inline-block;
       font-family: ui-monospace, monospace;
@@ -253,18 +178,17 @@
   <header>
     <div>
       <h1>Matrici &amp; Sistemi Lineari</h1>
-      <span style="color: var(--muted); font-size: 0.9rem;">Operazioni tra matrici (2×2, 3×3, 3×4, 4×3), determinante, inversa e regola di Cramer</span>
+      <span style="color: var(--muted); font-size: 0.9rem;">Operazioni tra matrici (2x2, 3x3, 3x4, 4x3), determinante, inversa e regola di Cramer</span>
     </div>
     <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
   </header>
 
   <main>
     <div class="tabs">
-      <button class="tab-btn active" data-tab="ops">Operazioni tra Matrici</button>
-      <button class="tab-btn" data-tab="sys">Sistemi Lineari 2×2 (Cramer &amp; Grafico)</button>
+      <button type="button" class="tab-btn active" data-tab="ops">Operazioni tra Matrici</button>
+      <button type="button" class="tab-btn" data-tab="sys">Sistemi Lineari 2x2 (Cramer &amp; Grafico)</button>
     </div>
 
-    <!-- TAB 1: OPERAZIONI -->
     <section id="tab-ops" class="tab-content active">
       <div class="panel">
         <div class="matrices-row">
@@ -272,10 +196,10 @@
             <div class="mat-head">
               <span class="mat-label">Matrice A</span>
               <select class="dim-select" id="dimA">
-                <option value="2x2" selected>2×2</option>
-                <option value="3x3">3×3</option>
-                <option value="3x4">3×4</option>
-                <option value="4x3">4×3</option>
+                <option value="2x2" selected>2x2</option>
+                <option value="3x3">3x3</option>
+                <option value="3x4">3x4</option>
+                <option value="4x3">4x3</option>
               </select>
             </div>
             <div class="mat-bracket" id="gridA"></div>
@@ -285,10 +209,10 @@
             <div class="mat-head">
               <span class="mat-label" style="color:var(--purple);">Matrice B</span>
               <select class="dim-select" id="dimB">
-                <option value="2x2" selected>2×2</option>
-                <option value="3x3">3×3</option>
-                <option value="3x4">3×4</option>
-                <option value="4x3">4×3</option>
+                <option value="2x2" selected>2x2</option>
+                <option value="3x3">3x3</option>
+                <option value="3x4">3x4</option>
+                <option value="4x3">4x3</option>
               </select>
             </div>
             <div class="mat-bracket" id="gridB"></div>
@@ -298,12 +222,12 @@
 
       <div class="panel">
         <div class="controls" id="matOps">
-          <button class="op-btn active" data-op="add">A + B</button>
-          <button class="op-btn" data-op="sub">A − B</button>
-          <button class="op-btn" data-op="mul">A · B</button>
-          <button class="op-btn" data-op="trans">Aᵀ (Trasposta)</button>
-          <button class="op-btn" data-op="det">det(A)</button>
-          <button class="op-btn" data-op="inv">A⁻¹ (Inversa)</button>
+          <button type="button" class="op-btn active" data-op="add">A + B</button>
+          <button type="button" class="op-btn" data-op="sub">A - B</button>
+          <button type="button" class="op-btn" data-op="mul">A * B</button>
+          <button type="button" class="op-btn" data-op="trans">A^T (Trasposta)</button>
+          <button type="button" class="op-btn" data-op="det">det(A)</button>
+          <button type="button" class="op-btn" data-op="inv">A^-1 (Inversa)</button>
         </div>
       </div>
 
@@ -312,33 +236,30 @@
       </div>
     </section>
 
-    <!-- TAB 2: SISTEMI LINEARI -->
     <section id="tab-sys" class="tab-content">
       <div class="panel">
-        <p class="desc">Inserisci i coefficienti del sistema lineare 2×2. Il modulo calcola il determinante <code>det(A)</code>, applica la <strong>regola di Cramer</strong> e disegna le due rette sul piano cartesiano.</p>
+        <p class="desc">Inserisci i coefficienti del sistema lineare 2x2. Il modulo calcola il determinante <code>det(A)</code>, applica la <strong>regola di Cramer</strong> e disegna le due rette sul piano cartesiano.</p>
       </div>
 
       <div class="grid-2">
         <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
           <div>
             <div class="eq-row">
-              <span style="color:var(--accent);font-weight:700;">L₁:</span>
+              <span style="color:var(--accent);font-weight:700;">L1:</span>
               <input type="number" id="sa1" value="2" /> <span>x +</span>
               <input type="number" id="sb1" value="1" /> <span>y =</span>
               <input type="number" id="sc1" value="5" />
             </div>
             <div class="eq-row">
-              <span style="color:var(--purple);font-weight:700;">L₂:</span>
+              <span style="color:var(--purple);font-weight:700;">L2:</span>
               <input type="number" id="sa2" value="1" /> <span>x +</span>
               <input type="number" id="sb2" value="-1" /> <span>y =</span>
               <input type="number" id="sc2" value="1" />
             </div>
           </div>
-
           <div id="sysStatus"></div>
           <div id="sysRes" class="result-box"></div>
         </div>
-
         <div class="panel">
           <svg id="sysSvg" viewBox="0 0 420 310"></svg>
         </div>
@@ -347,123 +268,272 @@
   </main>
 
   <script>
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-    function el(tag, attrs = {}, text = null) {
-      const n = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-      if (text !== null) n.textContent = text;
-      return n;
-    }
+    try {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function el(tag, attrs, text) {
+        const n = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        }
+        if (text !== undefined && text !== null) n.textContent = text;
+        return n;
+      }
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
       });
-    });
 
-    // ================= 1. MATRICI DINAMICHE =================
-    const dimAEl = document.getElementById('dimA');
-    const dimBEl = document.getElementById('dimB');
-    const gridAEl = document.getElementById('gridA');
-    const gridBEl = document.getElementById('gridB');
-    const matRes = document.getElementById('matRes');
-    let curOp = 'add';
+      const dimAEl = document.getElementById('dimA');
+      const dimBEl = document.getElementById('dimB');
+      const gridAEl = document.getElementById('gridA');
+      const gridBEl = document.getElementById('gridB');
+      const matRes = document.getElementById('matRes');
+      let curOp = 'add';
 
-    const fmt = v => (Math.abs(v) < 1e-9 ? '0' : Number.isInteger(v) ? String(v) : v.toFixed(2));
-    const parseDim = s => s.split('x').map(Number);
-
-    function buildGrid(prefix, container, rows, cols, defaults = null) {
-      container.style.gridTemplateColumns = `repeat(${cols}, 56px)`;
-      container.innerHTML = '';
-      for (let i = 0; i < rows; i++) {
-        for (let j = 0; j < cols; j++) {
-          const inp = document.createElement('input');
-          inp.type = 'number';
-          inp.id = `${prefix}_${i}_${j}`; if (defaults && defaults[i] && defaults[i][j] !== undefined) { inp.value = defaults[i][j]; } else { inp.value = i === j ? 1 : ((i + j) \% 3); } inp.addEventListener('input', calcMat); container.appendChild(inp); } } }  function readMatrix(prefix, rows, cols) { const m = []; for (let i = 0; i < rows; i++) { const row = []; for (let j = 0; j < cols; j++) { row.push(parseFloat(document.getElementById(`${prefix}_${i}_${j}`).value) || 0);
-        }
-        m.push(row);
+      function fmt(v) {
+        if (Math.abs(v) < 1e-9) return '0';
+        return Number.isInteger(v) ? String(v) : v.toFixed(2);
       }
-      return m;
-    }
 
-    function fmtMat(m) {
-      return m.map(row => '[ ' + row.map(v => fmt(v).padStart(7)).join(' ') + ' ]').join('\n');
-    }
+      function parseDim(s) {
+        return s.split('x').map(Number);
+      }
 
-    function det2(m) {
-      return m[0][0] * m[1][1] - m[0][1] * m[1][0];
-    }
-
-    function det3(m) {
-      return (
-        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
-        m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
-        m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
-      );
-    }
-
-    function inv3(m) {
-      const d = det3(m);
-      if (Math.abs(d) < 1e-9) return null;
-      const minor = (r, c) => {
-        const sub = [];
-        for (let i = 0; i < 3; i++) {
-          if (i === r) continue;
-          const row = [];
-          for (let j = 0; j < 3; j++) {
-            if (j === c) continue;
-            row.push(m[i][j]);
+      function buildGrid(prefix, container, rows, cols, defaults) {
+        container.style.gridTemplateColumns = 'repeat(' + cols + ', 56px)';
+        container.innerHTML = '';
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.id = prefix + '_' + i + '_' + j;
+            if (defaults && defaults[i] && defaults[i][j] !== undefined) {
+              inp.value = defaults[i][j];
+            } else {
+              inp.value = (i === j) ? 1 : ((i + j) % 3);
+            }
+            inp.addEventListener('input', calcMat);
+            container.appendChild(inp);
           }
-          sub.push(row);
-        }
-        return det2(sub);
-      };
-      const res = Array.from({ length: 3 }, () => Array(3).fill(0));
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-          const sign = ((i + j) % 2 === 0) ? 1 : -1;
-          res[j][i] = (sign * minor(i, j)) / d; // Trasposta dei cofattori / det
         }
       }
-      return res;
-    }
 
-    function calcMat() {
-      const [rA, cA] = parseDim(dimAEl.value);
-      const [rB, cB] = parseDim(dimBEl.value);
-      const A = readMatrix('A', rA, cA);
-      const B = readMatrix('B', rB, cB);
-      matRes.className = 'result-box';
+      function readMatrix(prefix, rows, cols) {
+        const m = [];
+        for (let i = 0; i < rows; i++) {
+          const row = [];
+          for (let j = 0; j < cols; j++) {
+            const elInp = document.getElementById(prefix + '_' + i + '_' + j);
+            row.push(elInp ? (parseFloat(elInp.value) || 0) : 0);
+          }
+          m.push(row);
+        }
+        return m;
+      }
 
-      if (curOp === 'add' || curOp === 'sub') {
-        if (rA !== rB || cA !== cB) {
-          matRes.className = 'result-box err';
-          matRes.textContent = `Impossibile eseguire A ${curOp === 'add' ? '+' : '−'} B: A è ${rA}×${cA} mentre B è ${rB}×${cB}.\nLe due matrici devono avere le stesse dimensioni!`;
-          return;
-        }
-        const opFn = curOp === 'add' ? (x, y) => x + y : (x, y) => x - y;
-        const R = A.map((row, i) => row.map((v, j) => opFn(v, B[i][j])));
-        matRes.textContent = `A ${curOp === 'add' ? '+' : '−'} B  (${rA}×${cA}) =\n${fmtMat(R)}`;
-      } else if (curOp === 'mul') {
-        if (cA !== rB) {
-          matRes.className = 'result-box err';
-          matRes.textContent = `Impossibile eseguire A · B: le colonne di A (${cA}) devono coincidere con le righe di B (${rB})!\nProva ad esempio A(3×4) · B(4×3) oppure A(4×3) · B(3×4).`;
-          return;
-        }
-        const R = Array.from({ length: rA }, (_, i) =>
-          Array.from({ length: cB }, (_, j) => {
-            let s = 0;
-            for (let k = 0; k < cA; k++) s += A[i][k] * B[k][j];
-            return s;
-          })
+      function fmtMat(m) {
+        return m.map(row => '[ ' + row.map(v => fmt(v).padStart(7)).join(' ') + ' ]').join('\n');
+      }
+
+      function det2(m) {
+        return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      }
+
+      function det3(m) {
+        return (
+          m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+          m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+          m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
         );
-        matRes.textContent = `A(${rA}×${cA}) · B(${rB}×${cB}) = Risultato (${rA}×${cB}):\n${fmtMat(R)}`; } else if (curOp === 'trans') { const R = Array.from({ length: cA }, (_, j) => Array.from({ length: rA }, (_, i) => A[i][j])); matRes.textContent = `Aᵀ  (${cA}×${rA}, scambio righe e colonne) =\n${fmtMat(R)}`;
-      } else if (curOp === 'det') {
-        if (rA !== cA) {
-          matRes.className = 'result-box err';
-          matRes.textContent = `Il determinante è definito solo per matrici quadrate! Attualmente A è ${rA}×${cA}.`; return; } const d = rA === 2 ? det2(A) : det3(A); matRes.textContent = `det(A) [${rA}×${rA}] =${fmt(d)}\n` +
-          (Math.abs(d) < 1e-9 ? '→ Matrice singolare (non invertibile).' : `→ Mat
+      }
+
+      function inv3(m) {
+        const d = det3(m);
+        if (Math.abs(d) < 1e-9) return null;
+        function minor(r, c) {
+          const sub = [];
+          for (let i = 0; i < 3; i++) {
+            if (i === r) continue;
+            const row = [];
+            for (let j = 0; j < 3; j++) {
+              if (j === c) continue;
+              row.push(m[i][j]);
+            }
+            sub.push(row);
+          }
+          return det2(sub);
+        }
+        const res = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            const sign = ((i + j) % 2 === 0) ? 1 : -1;
+            res[j][i] = (sign * minor(i, j)) / d;
+          }
+        }
+        return res;
+      }
+
+      function calcMat() {
+        const [rA, cA] = parseDim(dimAEl.value);
+        const [rB, cB] = parseDim(dimBEl.value);
+        const A = readMatrix('A', rA, cA);
+        const B = readMatrix('B', rB, cB);
+        matRes.className = 'result-box';
+
+        if (curOp === 'add' || curOp === 'sub') {
+          if (rA !== rB || cA !== cB) {
+            matRes.className = 'result-box err';
+            matRes.textContent = 'Impossibile eseguire A ' + (curOp === 'add' ? '+' : '-') + ' B: A e\' ' + rA + 'x' + cA + ' mentre B e\' ' + rB + 'x' + cB + '.\nLe due matrici devono avere le stesse dimensioni!';
+            return;
+          }
+          const R = A.map((row, i) => row.map((v, j) => curOp === 'add' ? v + B[i][j] : v - B[i][j]));
+          matRes.textContent = 'A ' + (curOp === 'add' ? '+' : '-') + ' B (' + rA + 'x' + cA + ') =\n' + fmtMat(R);
+        } else if (curOp === 'mul') {
+          if (cA !== rB) {
+            matRes.className = 'result-box err';
+            matRes.textContent = 'Impossibile eseguire A * B: le colonne di A (' + cA + ') devono coincidere con le righe di B (' + rB + ')!\nProva A(3x4) * B(4x3) oppure A(4x3) * B(3x4).';
+            return;
+          }
+          const R = Array.from({ length: rA }, (_, i) =>
+            Array.from({ length: cB }, (_, j) => {
+              let s = 0;
+              for (let k = 0; k < cA; k++) s += A[i][k] * B[k][j];
+              return s;
+            })
+          );
+          matRes.textContent = 'A(' + rA + 'x' + cA + ') * B(' + rB + 'x' + cB + ') = Risultato (' + rA + 'x' + cB + '):\n' + fmtMat(R);
+        } else if (curOp === 'trans') {
+          const R = Array.from({ length: cA }, (_, j) => Array.from({ length: rA }, (_, i) => A[i][j]));
+          matRes.textContent = 'A^T (' + cA + 'x' + rA + ', scambio righe e colonne) =\n' + fmtMat(R);
+        } else if (curOp === 'det') {
+          if (rA !== cA) {
+            matRes.className = 'result-box err';
+            matRes.textContent = 'Il determinante e\' definito solo per matrici quadrate! Attualmente A e\' ' + rA + 'x' + cA + '.';
+            return;
+          }
+          const d = rA === 2 ? det2(A) : det3(A);
+          matRes.textContent = 'det(A) [' + rA + 'x' + rA + '] = ' + fmt(d) + '\n' +
+            (Math.abs(d) < 1e-9 ? '-> Matrice singolare (non invertibile).' : '-> Matrice invertibile (rango = ' + rA + ').');
+        } else if (curOp === 'inv') {
+          if (rA !== cA) {
+            matRes.className = 'result-box err';
+            matRes.textContent = 'L\'inversa A^-1 esiste solo per matrici quadrate! Attualmente A e\' ' + rA + 'x' + cA + '.';
+            return;
+          }
+          const d = rA === 2 ? det2(A) : det3(A);
+          if (Math.abs(d) < 1e-9) {
+            matRes.className = 'result-box err';
+            matRes.textContent = 'det(A) = 0 -> La matrice A non e\' invertibile!';
+            return;
+          }
+          const R = rA === 2
+            ? [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]]
+            : inv3(A);
+          matRes.textContent = 'det(A) = ' + fmt(d) + '\nA^-1 (' + rA + 'x' + rA + ') =\n' + fmtMat(R);
+        }
+      }
+
+      dimAEl.addEventListener('change', () => {
+        const [r, c] = parseDim(dimAEl.value);
+        buildGrid('A', gridAEl, r, c);
+        calcMat();
+      });
+      dimBEl.addEventListener('change', () => {
+        const [r, c] = parseDim(dimBEl.value);
+        buildGrid('B', gridBEl, r, c);
+        calcMat();
+      });
+
+      document.querySelectorAll('#matOps .op-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#matOps .op-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          curOp = btn.dataset.op;
+          calcMat();
+        });
+      });
+
+      buildGrid('A', gridAEl, 2, 2, [[2, 1], [3, 4]]);
+      buildGrid('B', gridBEl, 2, 2, [[1, 0], [-2, 3]]);
+      calcMat();
+
+      const sysSvg = document.getElementById('sysSvg');
+      const sysStatus = document.getElementById('sysStatus');
+      const sysRes = document.getElementById('sysRes');
+
+      function calcSys() {
+        const a1 = parseFloat(document.getElementById('sa1').value) || 0;
+        const b1 = parseFloat(document.getElementById('sb1').value) || 0;
+        const c1 = parseFloat(document.getElementById('sc1').value) || 0;
+        const a2 = parseFloat(document.getElementById('sa2').value) || 0;
+        const b2 = parseFloat(document.getElementById('sb2').value) || 0;
+        const c2 = parseFloat(document.getElementById('sc2').value) || 0;
+
+        const D = a1 * b2 - a2 * b1;
+        const Dx = c1 * b2 - c2 * b1;
+        const Dy = a1 * c2 - a2 * c1;
+        let ix = null, iy = null;
+        sysRes.className = 'result-box';
+
+        if (Math.abs(D) > 1e-9) {
+          ix = Dx / D;
+          iy = Dy / D;
+          sysStatus.innerHTML = '<span class="badge ok">Sistema Determinato (1 soluzione)</span>';
+          sysRes.textContent = 'det(A) = ' + fmt(D) + '\nDx = ' + fmt(Dx) + ',  Dy = ' + fmt(Dy) + '\n\nx = ' + fmt(ix) + '\ny = ' + fmt(iy);
+        } else if (Math.abs(Dx) < 1e-9 && Math.abs(Dy) < 1e-9) {
+          sysStatus.innerHTML = '<span class="badge warn">Sistema Indeterminato (inf. soluzioni)</span>';
+          sysRes.textContent = 'det(A) = 0, Dx = 0, Dy = 0\n-> Le due rette sono coincidenti.';
+        } else {
+          sysStatus.innerHTML = '<span class="badge err">Sistema Impossibile (0 soluzioni)</span>';
+          sysRes.className = 'result-box err';
+          sysRes.textContent = 'det(A) = 0, ma Dx = ' + fmt(Dx) + ' e Dy = ' + fmt(Dy) + '\n-> Le due rette sono parallele distinte.';
+        }
+
+        const W = 420, H = 310, minC = -6, maxC = 6;
+        const sx = x => ((x - minC) / (maxC - minC)) * W;
+        const sy = y => H - ((y - minC) / (maxC - minC)) * H;
+
+        sysSvg.innerHTML = '';
+        for (let g = -5; g <= 5; g++) {
+          sysSvg.appendChild(el('line', { x1: sx(g), y1: 0, x2: sx(g), y2: H, stroke: '#1e293b', 'stroke-width': 1 }));
+          sysSvg.appendChild(el('line', { x1: 0, y1: sy(g), x2: W, y2: sy(g), stroke: '#1e293b', 'stroke-width': 1 }));
+        }
+        sysSvg.appendChild(el('line', { x1: 0, y1: sy(0), x2: W, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
+        sysSvg.appendChild(el('line', { x1: sx(0), y1: 0, x2: sx(0), y2: H, stroke: '#64748b', 'stroke-width': 1.5 }));
+
+        function drawLine(a, b, c, color) {
+          if (Math.abs(b) > 1e-9) {
+            sysSvg.appendChild(el('line', { x1: sx(minC), y1: sy((c - a * minC) / b), x2: sx(maxC), y2: sy((c - a * maxC) / b), stroke: color, 'stroke-width': 2.5 }));
+          } else if (Math.abs(a) > 1e-9) {
+            const x = c / a;
+            sysSvg.appendChild(el('line', { x1: sx(x), y1: 0, x2: sx(x), y2: H, stroke: color, 'stroke-width': 2.5 }));
+          }
+        }
+        drawLine(a1, b1, c1, '#38bdf8');
+        drawLine(a2, b2, c2, '#a855f7');
+
+        if (ix !== null && Math.abs(ix) <= 6 && Math.abs(iy) <= 6) {
+          sysSvg.appendChild(el('circle', { cx: sx(ix), cy: sy(iy), r: 6, fill: '#10b981', stroke: '#d1fae5', 'stroke-width': 2 }));
+          sysSvg.appendChild(el('text', { x: sx(ix) + 9, y: sy(iy) - 8, fill: '#d1fae5', 'font-size': 11, 'font-weight': 700, 'font-family': 'ui-monospace,monospace' }, '(' + fmt(ix) + ', ' + fmt(iy) + ')'));
+        }
+      }
+
+      ['sa1','sb1','sc1','sa2','sb2','sc2'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcSys);
+      });
+      calcSys();
+    } catch (err) {
+      const box = document.getElementById('matRes');
+      if (box) {
+        box.className = 'result-box err';
+        box.textContent = 'Errore JS: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
