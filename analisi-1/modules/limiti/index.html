@@ -676,4 +676,98 @@
             steps = [
               { title: '1. Verifica della forma', math: '(e^0 − 1) / 0 = 0 / 0', note: 'Forma indeterminata: usiamo lim(t→0) (e^t − 1) / t = 1.' },
               { title: '2. Ricostruzione dell\'esponente', math: '[ (e^(' + a + 'x) − 1) / (' + a + 'x) ] · (' + a + ' / ' + b + ')', note: 'Sostituendo t = ' + a + 'x si isola il limite notevole.' },
-              { title: '3. Applicazione del limite notevole', math: 'lim(x→0) [ (e^(' + a + 'x) − 1) / ('
+              { title: '3. Applicazione del limite notevole', math: 'lim(x→0) [ (e^(' + a + 'x) − 1) / (' + a + 'x) ] = 1', note: 'Per x → 0 anche t → 0.' },
+              { title: '4. Risultato finale', math: '1 · (' + a + ' / ' + b + ') = ' + fmtFrac(a, b), note: 'Regola rapida: a / b.', final: true }
+            ];
+          }
+        } else if (type === 'ln') {
+          expr = 'lim(x→0)  ln(1 + ' + a + 'x) / (' + b + 'x)';
+          if (b === 0) {
+            steps = [{ title: 'Attenzione', math: 'b non può essere 0.', note: 'Scegli b ≠ 0.', final: true }];
+          } else if (a === 0) {
+            form = 'Non indeterminata';
+            steps = [{ title: 'Sostituzione diretta', math: 'ln(1) / (' + b + 'x) = 0', note: 'Il numeratore è identicamente 0.', final: true }];
+          } else {
+            steps = [
+              { title: '1. Verifica della forma', math: 'ln(1 + 0) / 0 = 0 / 0', note: 'Forma indeterminata: usiamo lim(t→0) ln(1 + t) / t = 1.' },
+              { title: '2. Ricostruzione del termine ' + a + 'x', math: '[ ln(1 + ' + a + 'x) / (' + a + 'x) ] · (' + a + ' / ' + b + ')', note: 'Moltiplichiamo e dividiamo per ' + a + 'x.' },
+              { title: '3. Applicazione del limite notevole', math: 'lim(x→0) [ ln(1 + ' + a + 'x) / (' + a + 'x) ] = 1', note: 'Per x → 0 anche t = ' + a + 'x → 0.' },
+              { title: '4. Risultato finale', math: '1 · (' + a + ' / ' + b + ') = ' + fmtFrac(a, b), note: 'Regola rapida: a / b.', final: true }
+            ];
+          }
+        } else if (type === 'nepero') {
+          expr = 'lim(x→∞)  (1 + ' + a + '/x)^(' + b + 'x)';
+          form = 'Forma 1^∞';
+          if (a === 0 || b === 0) {
+            form = 'Non indeterminata';
+            steps = [{ title: 'Calcolo diretto', math: 'Risultato = 1', note: 'Con a = 0 o b = 0 l\'espressione vale costantemente 1.', final: true }];
+          } else {
+            const prod = a * b;
+            steps = [
+              { title: '1. Verifica della forma', math: '(1 + 0)^∞ = 1^∞', note: 'Forma indeterminata: usiamo lim(t→∞) (1 + 1/t)^t = e.' },
+              { title: '2. Cambio di variabile t = x / ' + a, math: '[ (1 + ' + a + '/x)^(x/' + a + ') ]^(' + prod + ')', note: 'Riscriviamo l\'esponente ' + b + 'x come (x / ' + a + ') · (' + a + ' · ' + b + ').' },
+              { title: '3. Applicazione del limite notevole', math: 'lim(t→∞) (1 + 1/t)^t = e', note: 'La base tra parentesi quadre tende al numero di Nepero e.' },
+              { title: '4. Risultato finale', math: 'e^(' + fmtNum(prod) + ')  ≈ ' + Math.exp(prod).toFixed(4), note: 'Regola rapida: e^(a · b).', final: true }
+            ];
+          }
+        } else if (type === 'pot') {
+          expr = 'lim(x→0)  ((1 + ' + a + 'x)^' + b + ' − 1) / (' + c + 'x)';
+          if (c === 0) {
+            steps = [{ title: 'Attenzione', math: 'c non può essere 0.', note: 'Scegli c ≠ 0.', final: true }];
+          } else if (a === 0 || b === 0) {
+            form = 'Non indeterminata';
+            steps = [{ title: 'Calcolo diretto', math: '(1 − 1) / (' + c + 'x) = 0', note: 'Il numeratore è identicamente 0.', final: true }];
+          } else {
+            steps = [
+              { title: '1. Verifica della forma', math: '((1 + 0)^' + b + ' − 1) / 0 = 0 / 0', note: 'Forma indeterminata: usiamo lim(t→0) ((1 + t)^α − 1) / t = α.' },
+              { title: '2. Ricostruzione del termine t = ' + a + 'x', math: '[ ((1 + ' + a + 'x)^' + b + ' − 1) / (' + a + 'x) ] · (' + a + ' / ' + c + ')', note: 'Isoliamo l\'argomento ' + a + 'x al denominatore.' },
+              { title: '3. Applicazione del limite notevole', math: b + ' · (' + a + ' / ' + c + ')', note: 'Il limite notevole restituisce l\'esponente b = ' + b + '.' },
+              { title: '4. Risultato finale', math: fmtFrac(a * b, c), note: 'Regola rapida: (a · b) / c.', final: true }
+            ];
+          }
+        }
+
+        guidedExpr.textContent = expr;
+        guidedForm.textContent = form;
+        guidedForm.className = 'badge ' + (form === 'Non indeterminata' ? 'ok' : 'warn');
+
+        const limit = Math.min(revealedCount, steps.length);
+        stepsList.innerHTML = steps.slice(0, limit).map(s =>
+          '<div class="step-card' + (s.final ? ' final' : '') + '">' +
+            '<span class="s-title">' + s.title + '</span>' +
+            '<div>' + s.math + '</div>' +
+            '<span class="s-note">' + s.note + '</span>' +
+          '</div>'
+        ).join('');
+
+        if (limit === 0) {
+          stepsList.innerHTML = '<div class="desc" style="padding:0.5rem 0;">Passaggi nascosti: prova a risolverlo su carta e clicca <strong>Mostra passo successivo</strong> per controllarti.</div>';
+        }
+      }
+
+      document.getElementById('btnNextStep').addEventListener('click', () => {
+        if (revealedCount < 4) revealedCount++;
+        buildSteps();
+      });
+      document.getElementById('btnShowAll').addEventListener('click', () => {
+        revealedCount = 4;
+        buildSteps();
+      });
+      document.getElementById('btnResetSteps').addEventListener('click', () => {
+        revealedCount = 0;
+        buildSteps();
+      });
+
+      [notableSelect, paramA, paramB, paramC].forEach(inp => {
+        inp.addEventListener('input', buildSteps);
+        inp.addEventListener('change', buildSteps);
+      });
+
+      buildSteps();
+    } catch (err) {
+      const box = document.getElementById('stepsList') || document.body;
+      box.innerHTML = '<div style="color:#fecaca;padding:1rem;">Errore JS: ' + err.message + '</div>';
+    }
+  </script>
+</body>
+</html>
