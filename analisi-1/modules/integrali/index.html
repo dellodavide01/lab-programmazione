@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Integrali & Somme di Riemann — Lab Analisi 1</title>
+  <title>Integrali: Indefiniti, Impropri & Definiti — Lab Analisi 1</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -18,7 +18,7 @@
       --purple: #a855f7;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -48,7 +48,7 @@
     .back-link:hover { text-decoration: underline; }
 
     main {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
       margin: 0 auto;
       padding: 1.5rem;
@@ -58,14 +58,32 @@
       flex: 1;
     }
 
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1rem; }
+    .tab-content.active { display: flex; }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.15rem 1.25rem;
     }
-
-    .desc { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
 
     .controls {
       display: flex;
@@ -75,63 +93,128 @@
       justify-content: space-between;
     }
 
-    select {
+    select, input[type="number"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.55rem 0.85rem;
+      padding: 0.5rem 0.8rem;
       font-family: ui-monospace, monospace;
       font-size: 0.92rem;
     }
 
-    .mode-group {
+    .param-group {
       display: flex;
-      gap: 0.45rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
+      align-items: center;
+    }
+    .param-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+    }
+    .param-item input[type="number"] {
+      width: 72px;
+      text-align: center;
+      padding: 0.38rem 0.45rem;
     }
 
-    .mode-btn {
+    .expr-hero {
+      background: #020617;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-family: ui-monospace, monospace;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.ok   { background: rgba(16,185,129,0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid var(--warn); }
+    .badge.err  { background: rgba(239,68,68,0.16); color: var(--err); border: 1px solid var(--err); }
+    .badge.purp { background: rgba(168,85,247,0.16); color: var(--purple); border: 1px solid var(--purple); }
+
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    button.act-btn {
       background: var(--bg);
-      color: var(--muted);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.45rem 0.8rem;
-      font-family: ui-monospace, monospace;
-      font-size: 0.82rem;
+      padding: 0.5rem 0.95rem;
       font-weight: 600;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    .mode-btn.active {
+    button.act-btn:hover { border-color: var(--accent); }
+    button.act-btn.primary {
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
     }
 
-    .slider-wrap {
+    .steps-list {
       display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      min-width: 220px;
+      flex-direction: column;
+      gap: 0.7rem;
     }
-    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
-
-    .val-badge {
-      font-family: ui-monospace, monospace;
-      font-weight: 700;
-      font-size: 0.86rem;
-      color: var(--accent);
+    .step-card {
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 0.25rem 0.6rem;
-      border-radius: 8px;
-      min-width: 72px;
-      text-align: center;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.91rem;
+      line-height: 1.55;
+    }
+    .step-card.final {
+      border-left-color: var(--ok);
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+    }
+    .step-card .s-title {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+    }
+    .step-card .s-note {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.5fr 1fr;
       gap: 1rem;
     }
     @media (max-width: 860px) {
@@ -141,7 +224,7 @@
     svg {
       display: block;
       width: 100%;
-      height: 360px;
+      height: 340px;
       background: #020617;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -153,14 +236,13 @@
       gap: 0.75rem;
       justify-content: center;
     }
-
     .stat-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 0.8rem 1rem;
       font-family: ui-monospace, monospace;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.5;
     }
     .stat-box .lbl {
@@ -168,182 +250,515 @@
       font-size: 0.72rem;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.22rem;
       letter-spacing: 0.05em;
     }
-    .stat-box.exact { border-color: var(--ok); }
-    .stat-box.approx { border-color: var(--warn); }
+    .stat-box.ok { border-color: var(--ok); }
+    .stat-box.warn { border-color: var(--warn); }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 210px;
+    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; flex: 1; }
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.55rem;
+      border-radius: 8px;
+      min-width: 68px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Integrali &amp; Somme di Riemann</h1>
-      <span style="color: var(--muted); font-size: 0.9rem;">Approssimazione dell'area sottesa alla curva al crescere di n</span>
+      <h1>Integrali: Indefiniti, Impropri &amp; Definiti</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Risoluzione guidata (notevoli, per parti, razionali Δ &gt; 0 / = 0 / &lt; 0), impropri e calcolo dell'area</span>
     </div>
     <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
   </header>
 
   <main>
-    <div class="panel">
-      <p class="desc">
-        <strong>Integrale definito:</strong> dividi l'intervallo <code>[a, b]</code> in <code>n</code> sotto-intervalli di ampiezza <code>Δx = (b − a) / n</code>.
-        Aumenta <strong>n</strong> con lo slider e confronta la somma dei rettangoli (sinistra, destra o punto medio) con il valore esatto dell'integrale.
-      </p>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="indef">Indefiniti, Per Parti &amp; Δ</button>
+      <button type="button" class="tab-btn" data-tab="imp">Integrali Impropri</button>
+      <button type="button" class="tab-btn" data-tab="def">Definiti &amp; Area</button>
     </div>
 
-    <div class="panel">
-      <div class="controls">
-        <select id="fnSelect">
-          <option value="quad">f(x) = x²   su [0, 3]</option>
-          <option value="sin">f(x) = sin(x)   su [0, π]</option>
-          <option value="exp">f(x) = eˣ   su [0, 2]</option>
-          <option value="inv">f(x) = 1 / x   su [1, 4]</option>
-        </select>
-
-        <div class="mode-group" id="modeGroup">
-          <button class="mode-btn active" data-mode="left">Sinistra</button>
-          <button class="mode-btn" data-mode="mid">Punto medio</button>
-          <button class="mode-btn" data-mode="right">Destra</button>
-        </div>
-
-        <div class="slider-wrap">
-          <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;">n</span>
-          <input type="range" id="nSlider" min="2" max="50" step="1" value="8" />
-          <div class="val-badge" id="nBadge">n = 8</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
+    <!-- TAB 1: INDEFINITI, PER PARTI, RAZIONALI CON DELTA -->
+    <section id="tab-indef" class="tab-content active">
       <div class="panel">
-        <svg id="intSvg" viewBox="0 0 640 360"></svg>
-      </div>
+        <div class="controls">
+          <select id="indefSelect">
+            <option value="pow">Notevole: ∫ xⁿ dx</option>
+            <option value="exp">Notevole: ∫ e^(ax) dx</option>
+            <option value="ln">Notevole: ∫ ln(x) dx  (per parti)</option>
+            <option value="xexp">Per parti: ∫ x · e^(ax) dx</option>
+            <option value="xsin">Per parti: ∫ x · sin(ax) dx</option>
+            <option value="delta_pos">Razionale Δ &gt; 0: ∫ 1 / (x² − 1) dx</option>
+            <option value="delta_zero">Razionale Δ = 0: ∫ 1 / (x² + 2ax + a²) dx</option>
+            <option value="delta_neg">Razionale Δ &lt; 0: ∫ 1 / (x² + a²) dx</option>
+          </select>
 
-      <div class="panel info-stack">
-        <div class="stat-box approx">
-          <span class="lbl">Somma di Riemann (Sₙ)</span>
-          <span id="approxVal" style="color:var(--warn);font-weight:700;font-size:1.15rem;"></span>
-        </div>
-
-        <div class="stat-box exact">
-          <span class="lbl">Integrale esatto ∫ f(x) dx</span>
-          <span id="exactVal" style="color:var(--ok);font-weight:700;font-size:1.15rem;"></span>
-        </div>
-
-        <div class="stat-box">
-          <span class="lbl">Errore assoluto |Sₙ − I|</span>
-          <span id="errVal"></span>
-        </div>
-
-        <div class="stat-box">
-          <span class="lbl">Ampiezza sotto-intervallo Δx</span>
-          <span id="dxVal"></span>
+          <div class="param-group" id="indefParams">
+            <label class="param-item" id="wrapIndefA">
+              <span style="color:var(--accent);font-weight:700;" id="lblIndefA">a =</span>
+              <input type="number" id="indefA" value="2" step="1" />
+            </label>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div class="expr-hero">
+          <span id="indefExpr"></span>
+          <span class="badge purp" id="indefTag">Per parti</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="act-btn primary" id="indefNext">Mostra passo successivo</button>
+          <button type="button" class="act-btn" id="indefAll">Mostra tutti</button>
+          <button type="button" class="act-btn" id="indefReset">Nascondi passaggi</button>
+        </div>
+
+        <div class="steps-list" id="indefSteps"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTEGRALI IMPROPRI -->
+    <section id="tab-imp" class="tab-content">
+      <div class="panel">
+        <div class="controls">
+          <select id="impSelect">
+            <option value="inf_p">∫₁^(+∞) 1 / x^α dx  (coda all'infinito)</option>
+            <option value="zero_p">∫₀¹ 1 / x^α dx  (singolarità in x = 0)</option>
+            <option value="exp_inf">∫₀^(+∞) e^(−ax) dx  (esponenziale)</option>
+          </select>
+
+          <div class="slider-wrap">
+            <span style="font-family:ui-monospace,monospace;font-size:0.88rem;color:var(--warn);font-weight:700;" id="impParamLbl">α</span>
+            <input type="range" id="impSlider" min="0.2" max="3.0" step="0.2" value="2.0" />
+            <div class="val-badge" id="impBadge">α = 2.0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <div class="expr-hero">
+          <span id="impExpr"></span>
+          <span class="badge ok" id="impStatus">Convergente</span>
+        </div>
+
+        <div class="steps-list" id="impSteps"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTEGRALI DEFINITI CON AREA -->
+    <section id="tab-def" class="tab-content">
+      <div class="panel">
+        <div class="controls">
+          <select id="defSelect">
+            <option value="quad">f(x) = x²   (area positiva)</option>
+            <option value="cubic">f(x) = x³ − x   (cambia segno!)</option>
+            <option value="sin">f(x) = sin(x)   (tra −π e π)</option>
+            <option value="lin">f(x) = 2x − 2   (retta che taglia l'asse x)</option>
+          </select>
+
+          <div class="param-group">
+            <label class="param-item">
+              <span style="color:var(--accent);font-weight:700;">a =</span>
+              <input type="number" id="defA" value="0" step="0.5" />
+            </label>
+            <label class="param-item">
+              <span style="color:var(--purple);font-weight:700;">b =</span>
+              <input type="number" id="defB" value="2" step="0.5" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <svg id="defSvg" viewBox="0 0 640 340"></svg>
+        </div>
+
+        <div class="panel info-stack">
+          <div class="stat-box ok">
+            <span class="lbl">Integrale definito ∫[a,b] f(x) dx = F(b) − F(a)</span>
+            <span id="defExact" style="color:var(--ok);font-weight:700;font-size:1.15rem;"></span>
+          </div>
+
+          <div class="stat-box warn">
+            <span class="lbl">Area geometrica ∫[a,b] |f(x)| dx</span>
+            <span id="defAbs" style="color:var(--warn);font-weight:700;font-size:1.1rem;"></span>
+          </div>
+
+          <div class="stat-box">
+            <span class="lbl">Primitiva usata F(x)</span>
+            <span id="defPrim"></span>
+          </div>
+
+          <div class="stat-box">
+            <span class="lbl">Sostituzione agli estremi</span>
+            <span id="defCalc"></span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-    function el(tag, attrs = {}, text = null) {
-      const n = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-      if (text !== null) n.textContent = text;
-      return n;
-    }
+    try {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function el(tag, attrs, text) {
+        const n = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        }
+        if (text !== undefined && text !== null) n.textContent = text;
+        return n;
+      }
 
-    const FUNCS = {
-      quad: { a: 0, b: 3,       yMax: 9.8,  f: x => x * x,       exact: 9 },
-      sin:  { a: 0, b: Math.PI, yMax: 1.25, f: x => Math.sin(x), exact: 2 },
-      exp:  { a: 0, b: 2,       yMax: 8.2,  f: x => Math.exp(x), exact: Math.exp(2) - 1 },
-      inv:  { a: 1, b: 4,       yMax: 1.2,  f: x => 1 / x,       exact: Math.log(4) }
-    };
-
-    const fnSelect = document.getElementById('fnSelect');
-    const nSlider = document.getElementById('nSlider');
-    const nBadge = document.getElementById('nBadge');
-    const intSvg = document.getElementById('intSvg');
-    const approxVal = document.getElementById('approxVal');
-    const exactVal = document.getElementById('exactVal');
-    const errVal = document.getElementById('errVal');
-    const dxVal = document.getElementById('dxVal');
-
-    let mode = 'left';
-
-    document.querySelectorAll('#modeGroup .mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#modeGroup .mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        mode = btn.dataset.mode;
-        render();
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
       });
-    });
 
-    function render() {
-      const f = FUNCS[fnSelect.value];
-      const n = parseInt(nSlider.value, 10);
-      const dx = (f.b - f.a) / n;
-      nBadge.textContent = `n = ${n}`;
+      // ================= TAB 1: INDEFINITI / PER PARTI / DELTA =================
+      const indefSelect = document.getElementById('indefSelect');
+      const wrapIndefA = document.getElementById('wrapIndefA');
+      const lblIndefA = document.getElementById('lblIndefA');
+      const indefA = document.getElementById('indefA');
+      const indefExpr = document.getElementById('indefExpr');
+      const indefTag = document.getElementById('indefTag');
+      const indefSteps = document.getElementById('indefSteps');
 
-      const W = 640, H = 360;
-      const padL = 48, padR = 26, padT = 22, padB = 34;
-      const sx = x => padL + ((x - f.a) / (f.b - f.a)) * (W - padL - padR);
-      const sy = y => padT + (H - padT - padB) - (y / f.yMax) * (H - padT - padB);
+      let indefShown = 4;
 
-      intSvg.innerHTML = '';
+      function renderIndef() {
+        const t = indefSelect.value;
+        const rawA = parseFloat(indefA.value);
+        const a = Number.isFinite(rawA) ? rawA : 2;
+        let expr = '', tag = '', tagCls = 'purp', steps = [];
 
-      // Rettangoli di Riemann
-      let sum = 0;
-      for (let i = 0; i < n; i++) {
-        const xL = f.a + i * dx;
-        const xR = xL + dx;
-        const xSample = mode === 'left' ? xL : (mode === 'right' ? xR : (xL + xR) / 2);
-        const hVal = f.f(xSample);
-        sum += hVal * dx;
+        wrapIndefA.style.display = (t === 'ln' || t === 'delta_pos') ? 'none' : 'inline-flex';
+        lblIndefA.textContent = (t === 'pow') ? 'n =' : 'a =';
 
-        intSvg.appendChild(el('rect', {
-          x: sx(xL),
-          y: sy(hVal),
-          width: Math.max(0.5, sx(xR) - sx(xL)),
-          height: Math.max(0, sy(0) - sy(hVal)),
-          fill: 'rgba(245, 158, 11, 0.24)',
-          stroke: '#f59e0b',
-          'stroke-width': n > 30 ? 0.6 : 1.1
-        }));
+        if (t === 'pow') {
+          tag = 'Notevole'; tagCls = 'ok';
+          expr = '∫ x^(' + a + ') dx';
+          if (a === -1) {
+            steps = [
+              { title: 'Caso speciale n = −1', math: '∫ x^(−1) dx = ∫ (1/x) dx', note: 'Non puoi dividere per n + 1 = 0.' },
+              { title: 'Primitiva finale', math: 'ln|x| + C', note: 'Valore assoluto obbligatorio per includere x < 0.', final: true }
+            ];
+          } else {
+            const np1 = a + 1;
+            steps = [
+              { title: '1. Regola della potenza', math: '∫ xⁿ dx = x^(n+1) / (n+1) + C  (n ≠ −1)', note: 'Aumenta l\'esponente di 1 e dividi per il nuovo esponente.' },
+              { title: '2. Sostituzione n = ' + a, math: 'x^(' + np1 + ') / ' + np1 + ' + C', note: 'Verifica derivando: d/dx [x^(' + np1 + ')/' + np1 + '] = x^(' + a + ').', final: true }
+            ];
+          }
+        } else if (t === 'exp') {
+          tag = 'Notevole'; tagCls = 'ok';
+          expr = '∫ e^(' + a + 'x) dx';
+          if (a === 0) {
+            steps = [{ title: 'Caso a = 0', math: '∫ e^0 dx = ∫ 1 dx = x + C', note: 'L\'integranda è costante 1.', final: true }];
+          } else {
+            steps = [
+              { title: '1. Riconosci la derivata dell\'esponente', math: 'd/dx (' + a + 'x) = ' + a, note: 'Serve un fattore ' + a + ' per applicare ∫ f\'(x)e^(f(x)) dx = e^(f(x)).' },
+              { title: '2. Moltiplica e dividi per ' + a, math: '(1/' + a + ') · ∫ ' + a + '·e^(' + a + 'x) dx', note: 'Costante fuori dal segno di integrale.' },
+              { title: '3. Risultato finale', math: 'e^(' + a + 'x) / ' + a + ' + C', note: 'Formula rapida: e^(ax)/a + C.', final: true }
+            ];
+          }
+        } else if (t === 'ln') {
+          tag = 'Per parti'; tagCls = 'purp';
+          expr = '∫ ln(x) dx';
+          steps = [
+            { title: '1. Scegli i fattori f\' e g', math: '∫ 1 · ln(x) dx   →   f\'(x) = 1,  g(x) = ln(x)', note: 'Quindi f(x) = x e g\'(x) = 1/x.' },
+            { title: '2. Applica la formula per parti', math: 'f·g − ∫ f·g\' dx = x·ln(x) − ∫ x·(1/x) dx', note: 'La x si semplifica con 1/x.' },
+            { title: '3. Risolvi l\'integrale rimasto', math: 'x·ln(x) − ∫ 1 dx', note: 'L\'integrale di 1 è semplicemente x.' },
+            { title: '4. Risultato finale', math: 'x·ln(x) − x + C = x(ln(x) − 1) + C', note: 'Classico da ricordare a memoria.', final: true }
+          ];
+        } else if (t === 'xexp') {
+          tag = 'Per parti'; tagCls = 'purp';
+          const k = a === 0 ? 1 : a;
+          expr = '∫ x · e^(' + k + 'x) dx';
+          steps = [
+            { title: '1. Scegli f\' e g', math: 'g(x) = x  (si abbassa derivando),   f\'(x) = e^(' + k + 'x)', note: 'Quindi g\'(x) = 1 e f(x) = e^(' + k + 'x)/' + k + '.' },
+            { title: '2. Formula per parti', math: 'x · (e^(' + k + 'x)/' + k + ') − ∫ (1/' + k + ') · e^(' + k + 'x) dx', note: 'La x scompare dal secondo integrale.' },
+            { title: '3. Risultato finale', math: 'e^(' + k + 'x) · (x/' + k + ' − 1/' + (k * k) + ') + C', note: 'Raccogliendo e^(' + k + 'x) l\'espressione è più compatta.', final: true }
+          ];
+        } else if (t === 'xsin') {
+          tag = 'Per parti'; tagCls = 'purp';
+          const k = a === 0 ? 1 : a;
+          expr = '∫ x · sin(' + k + 'x) dx';
+          steps = [
+            { title: '1. Scegli f\' e g', math: 'g(x) = x,   f\'(x) = sin(' + k + 'x)', note: 'Quindi g\'(x) = 1 e f(x) = −cos(' + k + 'x)/' + k + '.' },
+            { title: '2. Formula per parti', math: '−x·cos(' + k + 'x)/' + k + ' + (1/' + k + ') ∫ cos(' + k + 'x) dx', note: 'Doppio meno davanti all\'integrale diventa +.' },
+            { title: '3. Risultato finale', math: '−x·cos(' + k + 'x)/' + k + ' + sin(' + k + 'x)/' + (k * k) + ' + C', note: 'Ricorda che ∫ cos(kx) dx = sin(kx)/k.', final: true }
+          ];
+        } else if (t === 'delta_pos') {
+          tag = 'Razionale Δ > 0'; tagCls = 'ok';
+          expr = '∫ 1 / (x² − 1) dx';
+          steps = [
+            { title: '1. Calcola il discriminante Δ', math: 'x² − 1 = 0  →  Δ = 0² − 4(1)(−1) = 4 > 0', note: 'Due radici reali distinte: x₁ = 1 e x₂ = −1.' },
+            { title: '2. Scomposizione in fratti semplici', math: '1 / ((x−1)(x+1)) = A/(x−1) + B/(x+1)', note: 'Risolvendo il sistema: A = 1/2,  B = −1/2.' },
+            { title: '3. Integra i due termini logaritmici', math: '(1/2) ∫ 1/(x−1) dx − (1/2) ∫ 1/(x+1) dx', note: 'Ogni termine del tipo 1/(x−r) dà ln|x−r|.' },
+            { title: '4. Risultato finale', math: '(1/2) · ln|(x − 1) / (x + 1)| + C', note: 'Usando la proprietà ln(p) − ln(q) = ln(p/q).', final: true }
+          ];
+        } else if (t === 'delta_zero') {
+          tag = 'Razionale Δ = 0'; tagCls = 'warn';
+          const k = a;
+          expr = '∫ 1 / (x² + ' + (2 * k) + 'x + ' + (k * k) + ') dx';
+          steps = [
+            { title: '1. Verifica Δ = 0', math: 'Δ = (' + (2 * k) + ')² − 4·1·' + (k * k) + ' = 0', note: 'Il denominatore è un quadrato perfetto!' },
+            { title: '2. Riscrivi come potenza negativa', math: '∫ 1 / (x + ' + k + ')² dx = ∫ (x + ' + k + ')^(−2) dx', note: 'Non si scompone in logaritmi quando Δ = 0.' },
+            { title: '3. Risultato finale', math: '−1 / (x + ' + k + ') + C', note: 'Dalla regola della potenza con esponente −2 → −1.', final: true }
+          ];
+        } else if (t === 'delta_neg') {
+          tag = 'Razionale Δ < 0'; tagCls = 'err';
+          const k = Math.abs(a) || 1;
+          expr = '∫ 1 / (x² + ' + (k * k) + ') dx';
+          steps = [
+            { title: '1. Verifica Δ < 0', math: 'x² + ' + (k * k) + ' = 0  →  Δ = −' + (4 * k * k) + ' < 0', note: 'Denominatore irriducibile in ℝ: si punta ad arctan!' },
+            { title: '2. Raccogli ' + (k * k) + ' al denominatore', math: '(1/' + (k * k) + ') ∫ 1 / (1 + (x/' + k + ')²) dx', note: 'Sostituzione t = x/' + k + ', quindi dx = ' + k + ' dt.' },
+            { title: '3. Risultato finale', math: '(1/' + k + ') · arctan(x / ' + k + ') + C', note: 'Formula notevole: ∫ 1/(x²+a²) dx = (1/a)·arctan(x/a) + C.', final: true }
+          ];
+        }
+
+        indefExpr.textContent = expr;
+        indefTag.textContent = tag;
+        indefTag.className = 'badge ' + tagCls;
+
+        const lim = Math.min(indefShown, steps.length);
+        indefSteps.innerHTML = steps.slice(0, lim).map(s =>
+          '<div class="step-card' + (s.final ? ' final' : '') + '">' +
+            '<span class="s-title">' + s.title + '</span>' +
+            '<div>' + s.math + '</div>' +
+            '<span class="s-note">' + s.note + '</span>' +
+          '</div>'
+        ).join('');
       }
 
-      // Assi
-      intSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
-      intSvg.appendChild(el('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b', 'stroke-width': 1.5 }));
+      document.getElementById('indefNext').addEventListener('click', () => {
+        if (indefShown < 4) indefShown++;
+        renderIndef();
+      });
+      document.getElementById('indefAll').addEventListener('click', () => {
+        indefShown = 4;
+        renderIndef();
+      });
+      document.getElementById('indefReset').addEventListener('click', () => {
+        indefShown = 0;
+        renderIndef();
+      });
+      indefSelect.addEventListener('change', () => { indefShown = 4; renderIndef(); });
+      indefA.addEventListener('input', renderIndef);
+      renderIndef();
 
-      // Curva f(x)
-      const pts = [];
-      const steps = 220;
-      for (let i = 0; i <= steps; i++) {
-        const x = f.a + (i / steps) * (f.b - f.a);
-        pts.push(`${sx(x).toFixed(1)},${sy(f.f(x)).toFixed(1)}`);
+      // ================= TAB 2: INTEGRALI IMPROPRI =================
+      const impSelect = document.getElementById('impSelect');
+      const impSlider = document.getElementById('impSlider');
+      const impParamLbl = document.getElementById('impParamLbl');
+      const impBadge = document.getElementById('impBadge');
+      const impExpr = document.getElementById('impExpr');
+      const impStatus = document.getElementById('impStatus');
+      const impSteps = document.getElementById('impSteps');
+
+      function renderImp() {
+        const type = impSelect.value;
+        const p = parseFloat(impSlider.value);
+        let conv = false, expr = '', steps = [];
+
+        if (type === 'inf_p') {
+          impParamLbl.textContent = 'α';
+          impBadge.textContent = 'α = ' + p.toFixed(1);
+          expr = '∫₁^(+∞)  1 / x^(' + p.toFixed(1) + ') dx';
+          conv = p > 1;
+          const val = conv ? (1 / (p - 1)).toFixed(4) : '+∞';
+          steps = [
+            { title: '1. Riscrivi come limite', math: 'lim(M→+∞) ∫₁^M x^(−' + p.toFixed(1) + ') dx', note: 'L\'estremo illimitato +∞ va sostituito con un parametro M.' },
+            { title: '2. Calcola la primitiva', math: Math.abs(p - 1) < 1e-6 ? '[ ln(x) ]₁^M = ln(M)' : '[ x^(1 − ' + p.toFixed(1) + ') / (1 − ' + p.toFixed(1) + ') ]₁^M', note: 'Criterio notevole su [1, +∞): converge se e solo se α > 1.' },
+            { title: '3. Passaggio al limite M → +∞', math: conv ? 'Valore esatto = 1 / (α − 1) = ' + val : 'Il limite vale +∞ (DIVERGE)', note: conv ? 'Converge perché α > 1.' : 'Diverge perché α ≤ 1.', final: true }
+          ];
+        } else if (type === 'zero_p') {
+          impParamLbl.textContent = 'α';
+          impBadge.textContent = 'α = ' + p.toFixed(1);
+          expr = '∫₀¹  1 / x^(' + p.toFixed(1) + ') dx';
+          conv = p < 1;
+          const val = conv ? (1 / (1 - p)).toFixed(4) : '+∞';
+          steps = [
+            { title: '1. Riscrivi come limite', math: 'lim(ε→0⁺) ∫_ε¹ x^(−' + p.toFixed(1) + ') dx', note: 'Singolarità verticale in x = 0.' },
+            { title: '2. Criterio notevole su (0, 1]', math: 'Converge se e solo se α < 1  (opposto del caso all\'∞!)', note: 'Con α = 1 otteniamo ln(1) − ln(ε) → +∞.' },
+            { title: '3. Passaggio al limite ε → 0⁺', math: conv ? 'Valore esatto = 1 / (1 − α) = ' + val : 'Il limite vale +∞ (DIVERGE)', note: conv ? 'Converge perché α < 1.' : 'Diverge perché α ≥ 1.', final: true }
+          ];
+        } else {
+          impParamLbl.textContent = 'a';
+          impBadge.textContent = 'a = ' + p.toFixed(1);
+          expr = '∫₀^(+∞)  e^(−' + p.toFixed(1) + 'x) dx';
+          conv = p > 0;
+          const val = (1 / p).toFixed(4);
+          steps = [
+            { title: '1. Riscrivi come limite', math: 'lim(M→+∞) [ −e^(−' + p.toFixed(1) + 'x) / ' + p.toFixed(1) + ' ]₀^M', note: 'Primitiva immediata dell\'esponenziale.' },
+            { title: '2. Valuta tra 0 e M', math: '−e^(−' + p.toFixed(1) + 'M)/' + p.toFixed(1) + ' + 1/' + p.toFixed(1), note: 'Per M → +∞ l\'esponenziale negativo tende a 0.' },
+            { title: '3. Risultato finale', math: 'Valore esatto = 1 / a = ' + val, note: 'Converge per ogni a > 0.', final: true }
+          ];
+        }
+
+        impExpr.textContent = expr;
+        impStatus.textContent = conv ? 'Convergente' : 'Divergente (+∞)';
+        impStatus.className = 'badge ' + (conv ? 'ok' : 'err');
+        impSteps.innerHTML = steps.map(s =>
+          '<div class="step-card' + (s.final ? ' final' : '') + '">' +
+            '<span class="s-title">' + s.title + '</span>' +
+            '<div>' + s.math + '</div>' +
+            '<span class="s-note">' + s.note + '</span>' +
+          '</div>'
+        ).join('');
       }
-      intSvg.appendChild(el('polyline', {
-        points: pts.join(' '),
-        fill: 'none',
-        stroke: '#38bdf8',
-        'stroke-width': 2.8
-      }));
 
-      // Etichette estremi
-      intSvg.appendChild(el('text', { x: sx(f.a), y: H - 14, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, f.a.toFixed(1)));
-      intSvg.appendChild(el('text', { x: sx(f.b), y: H - 14, fill: '#94a3b8', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'ui-monospace,monospace' }, f.b === Math.PI ? 'π' : f.b.toFixed(1)));
+      impSelect.addEventListener('change', renderImp);
+      impSlider.addEventListener('input', renderImp);
+      renderImp();
 
-      approxVal.textContent = sum.toFixed(5);
-      exactVal.textContent = f.exact.toFixed(5);
-      errVal.textContent = Math.abs(sum - f.exact).toFixed(5);
-      dxVal.textContent = `Δx = ${dx.toFixed(4)}`;
+      // ================= TAB 3: DEFINITI CON AREA =================
+      const DEF_FUNCS = {
+        quad: {
+          xMin: -2.5, xMax: 3.5, yMin: -1, yMax: 9,
+          primText: 'F(x) = x³ / 3',
+          f: x => x * x,
+          F: x => (x * x * x) / 3
+        },
+        cubic: {
+          xMin: -2.2, xMax: 2.2, yMin: -2.5, yMax: 2.5,
+          primText: 'F(x) = x⁴/4 − x²/2',
+          f: x => x * x * x - x,
+          F: x => Math.pow(x, 4) / 4 - (x * x) / 2
+        },
+        sin: {
+          xMin: -3.5, xMax: 3.5, yMin: -1.4, yMax: 1.4,
+          primText: 'F(x) = −cos(x)',
+          f: x => Math.sin(x),
+          F: x => -Math.cos(x)
+        },
+        lin: {
+          xMin: -2, xMax: 4, yMin: -4, yMax: 6,
+          primText: 'F(x) = x² − 2x',
+          f: x => 2 * x - 2,
+          F: x => x * x - 2 * x
+        }
+      };
+
+      const defSelect = document.getElementById('defSelect');
+      const defA = document.getElementById('defA');
+      const defB = document.getElementById('defB');
+      const defSvg = document.getElementById('defSvg');
+      const defExact = document.getElementById('defExact');
+      const defAbs = document.getElementById('defAbs');
+      const defPrim = document.getElementById('defPrim');
+      const defCalc = document.getElementById('defCalc');
+
+      function renderDef() {
+        const obj = DEF_FUNCS[defSelect.value];
+        const a = parseFloat(defA.value) || 0;
+        const b = parseFloat(defB.value) || 0;
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+
+        const Fb = obj.F(b), Fa = obj.F(a);
+        const exact = Fb - Fa;
+
+        // Calcolo numerico fine per area geometrica ∫|f(x)|dx
+        let absArea = 0;
+        const N = 400;
+        const dx = (hi - lo) / N;
+        for (let i = 0; i < N; i++) {
+          const xm = lo + (i + 0.5) * dx;
+          absArea += Math.abs(obj.f(xm)) * dx;
+        }
+
+        defExact.textContent = exact.toFixed(4);
+        defAbs.textContent = absArea.toFixed(4);
+        defPrim.textContent = obj.primText;
+        defCalc.textContent = 'F(' + b + ') − F(' + a + ') = ' + Fb.toFixed(3) + ' − (' + Fa.toFixed(3) + ') = ' + exact.toFixed(4);
+
+        const W = 640, H = 340;
+        const padL = 46, padR = 24, padT = 20, padB = 30;
+        const sx = x => padL + ((x - obj.xMin) / (obj.xMax - obj.xMin)) * (W - padL - padR);
+        const sy = y => padT + (H - padT - padB) - ((y - obj.yMin) / (obj.yMax - obj.yMin)) * (H - padT - padB);
+
+        defSvg.innerHTML = '';
+
+        // Riempimento area sotto la curva tra lo e hi
+        if (hi > lo) {
+          const steps = 140;
+          const posPts = [sx(lo).toFixed(1) + ',' + sy(0).toFixed(1)];
+          const negPts = [sx(lo).toFixed(1) + ',' + sy(0).toFixed(1)];
+          for (let i = 0; i <= steps; i++) {
+            const x = lo + (i / steps) * (hi - lo);
+            const y = obj.f(x);
+            const xc = Math.max(obj.xMin, Math.min(obj.xMax, x));
+            posPts.push(sx(xc).toFixed(1) + ',' + sy(Math.max(0, Math.min(obj.yMax, y))).toFixed(1));
+            negPts.push(sx(xc).toFixed(1) + ',' + sy(Math.min(0, Math.max(obj.yMin, y))).toFixed(1));
+          }
+          posPts.push(sx(hi).toFixed(1) + ',' + sy(0).toFixed(1));
+          negPts.push(sx(hi).toFixed(1) + ',' + sy(0).toFixed(1));
+
+          defSvg.appendChild(el('polygon', { points: posPts.join(' '), fill: 'rgba(16, 185, 129, 0.28)' }));
+          defSvg.appendChild(el('polygon', { points: negPts.join(' '), fill: 'rgba(239, 68, 68, 0.28)' }));
+        }
+
+        // Assi
+        if (obj.yMin <= 0 && obj.yMax >= 0) {
+          defSvg.appendChild(el('line', { x1: padL, y1: sy(0), x2: W - padR, y2: sy(0), stroke: '#64748b', 'stroke-width': 1.5 }));
+        }
+        if (obj.xMin <= 0 && obj.xMax >= 0) {
+          defSvg.appendChild(el('line', { x1: sx(0), y1: padT, x2: sx(0), y2: H - padB, stroke: '#64748b', 'stroke-width': 1.5 }));
+        }
+
+        // Curva f(x)
+        const curvePts = [];
+        for (let i = 0; i <= 240; i++) {
+          const x = obj.xMin + (i / 240) * (obj.xMax - obj.xMin);
+          const y = obj.f(x);
+          if (y >= obj.yMin - 0.5 && y <= obj.yMax + 0.5) {
+            curvePts.push(sx(x).toFixed(1) + ',' + sy(y).toFixed(1));
+          }
+        }
+        defSvg.appendChild(el('polyline', { points: curvePts.join(' '), fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.6 }));
+
+        // Linee verticali estremi a e b
+        [a, b].forEach((val, idx) => {
+          if (val >= obj.xMin && val <= obj.xMax) {
+            defSvg.appendChild(el('line', {
+              x1: sx(val), y1: padT, x2: sx(val), y2: H - padB,
+              stroke: idx === 0 ? '#38bdf8' : '#a855f7', 'stroke-dasharray': '4 3', 'stroke-width': 1.5
+            }));
+          }
+        });
+      }
+
+      [defSelect, defA, defB].forEach(inp => {
+        inp.addEventListener('input', renderDef);
+        inp.addEventListener('change', renderDef);
+      });
+      renderDef();
+    } catch (err) {
+      document.body.innerHTML = '<div style="color:#fecaca;padding:2rem;font-family:monospace;">Errore JS: ' + err.message + '</div>';
     }
-
-    fnSelect.onchange = render;
-    nSlider.oninput = render;
-    render();
   </script>
 </body>
 </html>
