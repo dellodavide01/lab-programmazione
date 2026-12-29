@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subnetting & CIDR — Lab Reti</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link { color: var(--accent); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+    .back-link:hover { text-decoration: underline; }
+
+    main {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: ui-monospace, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 190px;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex: 1;
+      min-width: 240px;
+    }
+    input[type="range"] { accent-color: var(--accent); flex: 1; cursor: pointer; }
+
+    .val-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: #020617;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .presets { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .preset-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .grid-res {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .stat {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, monospace;
+    }
+    .stat .lbl {
+      display: block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .stat .val { font-size: 1.02rem; font-weight: 700; color: var(--ok); }
+    .stat .val.warn { color: var(--warn); }
+    .stat .val.accent { color: var(--accent); }
+    .stat .val.purp { color: var(--purple); }
+
+    .bin-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+    .bin-line { display: flex; align-items: center; gap: 0.75rem; white-space: nowrap; }
+    .bin-lbl { width: 110px; color: var(--muted); font-size: 0.8rem; }
+    .bits { display: inline-flex; gap: 2px; }
+    .bit {
+      display: inline-block;
+      width: 18px;
+      text-align: center;
+      padding: 2px 0;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .bit.net { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .bit.host { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .dot-sep { color: var(--muted); font-weight: 700; padding: 0 3px; }
+
+    .err-box {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--err);
+      color: #fecaca;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.9rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Subnetting &amp; CIDR (IPv4)</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Calcolo immediato di Network ID, Broadcast, range host e maschera in binario</span>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna a Reti</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="controls">
+        <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600;">
+          IP:
+          <input type="text" id="ipInput" value="192.168.10.45" />
+        </label>
+
+        <div class="slider-wrap">
+          <span style="font-weight:600;">Prefisso CIDR:</span>
+          <input type="range" id="cidrSlider" min="8" max="32" value="24" />
+          <div class="val-badge" id="cidrBadge">/24</div>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="preset-btn" data-ip="192.168.1.10" data-cidr="24">192.168.1.10/24</button>
+        <button type="button" class="preset-btn" data-ip="192.168.10.45" data-cidr="26">192.168.10.45/26</button>
+        <button type="button" class="preset-btn" data-ip="172.16.40.5" data-cidr="20">172.16.40.5/20</button>
+        <button type="button" class="preset-btn" data-ip="10.0.5.12" data-cidr="29">10.0.5.12/29</button>
+        <button type="button" class="preset-btn" data-ip="10.20.30.1" data-cidr="30">10.20.30.1/30</button>
+      </div>
+    </div>
+
+    <div id="errBox" class="err-box"></div>
+
+    <div class="panel">
+      <div class="grid-res">
+        <div class="stat"><span class="lbl">Network ID</span><span class="val accent" id="resNet">-</span></div>
+        <div class="stat"><span class="lbl">Broadcast</span><span class="val warn" id="resBcast">-</span></div>
+        <div class="stat"><span class="lbl">Subnet Mask</span><span class="val" id="resMask">-</span></div>
+        <div class="stat"><span class="lbl">Wildcard Mask</span><span class="val purp" id="resWild">-</span></div>
+        <div class="stat"><span class="lbl">Primo Host Utile</span><span class="val" id="resFirst">-</span></div>
+        <div class="stat"><span class="lbl">Ultimo Host Utile</span><span class="val" id="resLast">-</span></div>
+        <div class="stat"><span class="lbl">Indirizzi Totali</span><span class="val accent" id="resTotal">-</span></div>
+        <div class="stat"><span class="lbl">Host Utilizzabili</span><span class="val" id="resUsable">-</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="margin-bottom:0.75rem;font-size:0.86rem;color:var(--muted);">
+        Rappresentazione binaria:
+        <span style="color:#7dd3fc;font-weight:700;">blu = bit di rete</span> ·
+        <span style="color:#d8b4fe;font-weight:700;">viola = bit di host</span>
+      </div>
+      <div class="bin-row" id="binContainer"></div>
+    </div>
+  </main>
+
+  <script>
+    const ipInput = document.getElementById('ipInput');
+    const cidrSlider = document.getElementById('cidrSlider');
+    const cidrBadge = document.getElementById('cidrBadge');
+    const errBox = document.getElementById('errBox');
+    const binContainer = document.getElementById('binContainer');
+
+    function parseIP(str) {
+      const parts = str.trim().split('.');
+      if (parts.length !== 4) return null;
+      const nums = [];
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) return null;
+        const n = parseInt(p, 10);
+        if (n < 0 || n > 255) return null;
+        nums.push(n);
+      }
+      return (((nums[0] << 24) >>> 0) + ((nums[1] << 16) >>> 0) + ((nums[2] << 8) >>> 0) + (nums[3] >>> 0)) >>> 0;
+    }
+
+    function intToIP(u) {
+      return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255].join('.');
+    }
+
+    function makeBinLine(label, u, cidr) {
+      const bits = u.toString(2).padStart(32, '0');
+      let html = '<span class="bin-lbl">' + label + '</span><span class="bits">';
+      for (let i = 0; i < 32; i++) {
+        if (i > 0 && i % 8 === 0) html += '<span class="dot-sep">.</span>';
+        const cls = i < cidr ? 'net' : 'host';
+        html += '<span class="bit ' + cls + '">' + bits[i] + '</span>';
+      }
+      html += '</span>';
+      return '<div class="bin-line">' + html + '</div>';
+    }
+
+    function update() {
+      const cidr = parseInt(cidrSlider.value, 10);
+      cidrBadge.textContent = '/' + cidr;
+      const ip = parseIP(ipInput.value);
+
+      if (ip === null) {
+        errBox.style.display = 'block';
+        errBox.textContent = 'Indirizzo IPv4 non valido. Inserisci 4 ottetti tra 0 e 255 (es. 192.168.10.45).';
+        return;
+      }
+      errBox.style.display = 'none';
+
+      const mask = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+      const wild = (~mask) >>> 0;
+      const net = (ip & mask) >>> 0;
+      const bcast = (net | wild) >>> 0;
+      const total = Math.pow(2, 32 - cidr);
+      const usable = cidr >= 31 ? total : Math.max(0, total - 2);
+
+      document.getElementById('resNet').textContent = intToIP(net);
+      document.getElementById('resBcast').textContent = intToIP(bcast);
+      document.getElementById('resMask').textContent = intToIP(mask);
+      document.getElementById('resWild').textContent = intToIP(wild);
+      document.getElementById('resFirst').textContent = cidr >= 31 ? intToIP(net) : intToIP((net + 1) >>> 0);
+      document.getElementById('resLast').textContent = cidr >= 31 ? intToIP(bcast) : intToIP((bcast - 1) >>> 0);
+      document.getElementById('resTotal').textContent = total.toLocaleString('it-IT');
+      document.getElementById('resUsable').textContent = usable.toLocaleString('it-IT') + (cidr === 31 ? ' (point-to-point)' : cidr === 32 ? ' (singolo host)' : '');
+
+      binContainer.innerHTML =
+        makeBinLine('IP', ip, cidr) +
+        makeBinLine('Mask', mask, cidr) +
+        makeBinLine('Network ID', net, cidr) +
+        makeBinLine('Broadcast', bcast, cidr);
+    }
+
+    ipInput.addEventListener('input', update);
+    cidrSlider.addEventListener('input', update);
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ipInput.value = btn.dataset.ip;
+        cidrSlider.value = btn.dataset.cidr;
+        update();
+      });
+    });
+
+    update();
+  </script>
+</body>
+</html>
