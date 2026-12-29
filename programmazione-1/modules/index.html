@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moduli — Programmazione 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      margin-bottom: 0.2rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      flex: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .badge {
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Programmazione 1 — Moduli</h1>
+      <p>Seleziona un laboratorio interattivo</p>
+    </div>
+    <a href="../../index.html" class="back-link">&larr; Torna alla Home Uni</a>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a class="card" href="parse-tree/index.html">
+        <h2>Parse Tree</h2>
+        <p>Alberi sintattici e parsing delle espressioni.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="adt-hash/index.html">
+        <h2>ADT e Hash</h2>
+        <p>Tipi di dato astratti, tabelle hash e gestione delle collisioni.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="alberi-grafi/index.html">
+        <h2>Alberi e Grafi</h2>
+        <p>Strutture non lineari, visite e cammini.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="terminali-multiparadigma/index.html">
+        <h2>Terminali Multi-Paradigma</h2>
+        <p>Confronto interattivo tra paradigmi di programmazione.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="astrazione-oggetti/index.html">
+        <h2>Astrazione e Oggetti</h2>
+        <p>Classi, incapsulamento e programmazione orientata agli oggetti.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="complessita/index.html">
+        <h2>Complessità</h2>
+        <p>Analisi asintotica, notazione O-grande e crescita delle funzioni.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="ordinamento/index.html">
+        <h2>Ordinamento</h2>
+        <p>Visualizzazione degli algoritmi di ordinamento.</p>
+        <span class="badge">Attivo</span>
+      </a>
+
+      <a class="card" href="puntatori-funzione/index.html">
+        <h2>Puntatori a Funzione</h2>
+        <p>Callback, indirizzi di funzione e dispatch dinamico.</p>
+        <span class="badge">Attivo</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
