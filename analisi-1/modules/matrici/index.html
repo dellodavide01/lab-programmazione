@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrici & Sistemi Lineari — Lab Analisi 1</title>
+  <title>Matrici, Parametriche (k) & Sistemi Lineari — Lab Analisi 1</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -75,14 +75,14 @@
       justify-content: center;
     }
     .mat-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
-    .mat-head { display: flex; align-items: center; gap: 0.65rem; }
+    .mat-head { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; justify-content: center; }
     .mat-label { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.95rem; color: var(--accent); }
     select.dim-select {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 0.25rem 0.5rem;
+      padding: 0.3rem 0.55rem;
       font-family: ui-monospace, monospace;
       font-size: 0.85rem;
       cursor: pointer;
@@ -97,7 +97,7 @@
       background: #020617;
     }
     .mat-bracket input {
-      width: 56px;
+      width: 64px;
       height: 40px;
       background: var(--surface);
       color: var(--text);
@@ -108,7 +108,11 @@
       font-size: 0.95rem;
       font-weight: 700;
     }
-    .controls { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+    .mat-bracket input.param-inp {
+      width: 78px;
+      color: #fde68a;
+    }
+    .controls { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; align-items: center; }
     button.op-btn {
       background: var(--bg);
       color: var(--text);
@@ -177,8 +181,8 @@
 <body>
   <header>
     <div>
-      <h1>Matrici &amp; Sistemi Lineari</h1>
-      <span style="color: var(--muted); font-size: 0.9rem;">Operazioni tra matrici (2x2, 3x3, 3x4, 4x3), determinante, inversa e regola di Cramer</span>
+      <h1>Matrici, Parametriche (k) &amp; Sistemi Lineari</h1>
+      <span style="color: var(--muted); font-size: 0.9rem;">Operazioni (2×2, 3×3, 3×4, 4×3), discussione parametrica con k (2×2 e 3×3) e regola di Cramer</span>
     </div>
     <a href="../../index.html" class="back-link">&larr; Torna ad Analisi 1</a>
   </header>
@@ -186,9 +190,11 @@
   <main>
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="ops">Operazioni tra Matrici</button>
-      <button type="button" class="tab-btn" data-tab="sys">Sistemi Lineari 2x2 (Cramer &amp; Grafico)</button>
+      <button type="button" class="tab-btn" data-tab="param">Parametriche (k) 2×2 &amp; 3×3</button>
+      <button type="button" class="tab-btn" data-tab="sys">Sistemi Lineari 2×2 (Cramer &amp; Grafico)</button>
     </div>
 
+    <!-- TAB 1: OPERAZIONI -->
     <section id="tab-ops" class="tab-content active">
       <div class="panel">
         <div class="matrices-row">
@@ -196,10 +202,10 @@
             <div class="mat-head">
               <span class="mat-label">Matrice A</span>
               <select class="dim-select" id="dimA">
-                <option value="2x2" selected>2x2</option>
-                <option value="3x3">3x3</option>
-                <option value="3x4">3x4</option>
-                <option value="4x3">4x3</option>
+                <option value="2x2" selected>2×2</option>
+                <option value="3x3">3×3</option>
+                <option value="3x4">3×4</option>
+                <option value="4x3">4×3</option>
               </select>
             </div>
             <div class="mat-bracket" id="gridA"></div>
@@ -209,10 +215,10 @@
             <div class="mat-head">
               <span class="mat-label" style="color:var(--purple);">Matrice B</span>
               <select class="dim-select" id="dimB">
-                <option value="2x2" selected>2x2</option>
-                <option value="3x3">3x3</option>
-                <option value="3x4">3x4</option>
-                <option value="4x3">4x3</option>
+                <option value="2x2" selected>2×2</option>
+                <option value="3x3">3×3</option>
+                <option value="3x4">3×4</option>
+                <option value="4x3">4×3</option>
               </select>
             </div>
             <div class="mat-bracket" id="gridB"></div>
@@ -223,11 +229,11 @@
       <div class="panel">
         <div class="controls" id="matOps">
           <button type="button" class="op-btn active" data-op="add">A + B</button>
-          <button type="button" class="op-btn" data-op="sub">A - B</button>
-          <button type="button" class="op-btn" data-op="mul">A * B</button>
-          <button type="button" class="op-btn" data-op="trans">A^T (Trasposta)</button>
+          <button type="button" class="op-btn" data-op="sub">A − B</button>
+          <button type="button" class="op-btn" data-op="mul">A · B</button>
+          <button type="button" class="op-btn" data-op="trans">Aᵀ (Trasposta)</button>
           <button type="button" class="op-btn" data-op="det">det(A)</button>
-          <button type="button" class="op-btn" data-op="inv">A^-1 (Inversa)</button>
+          <button type="button" class="op-btn" data-op="inv">A⁻¹ (Inversa)</button>
         </div>
       </div>
 
@@ -236,22 +242,59 @@
       </div>
     </section>
 
+    <!-- TAB 2: MATRICI PARAMETRICHE CON k -->
+    <section id="tab-param" class="tab-content">
+      <div class="panel">
+        <p class="desc">
+          Inserisci numeri o espressioni lineari in <code>k</code> (es. <code>k</code>, <code>-k</code>, <code>2k</code>, <code>k+1</code>, <code>k-2</code>, <code>3-k</code>).
+          Il modulo calcola simbolicamente <strong>det(A)</strong> in funzione di <code>k</code>, trova le radici critiche e discute invertibilità e <strong>rango</strong>.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="controls" style="justify-content:space-between;margin-bottom:1rem;">
+          <div class="mat-head">
+            <span class="mat-label">Dimensione:</span>
+            <select class="dim-select" id="paramDim">
+              <option value="2">2×2</option>
+              <option value="3" selected>3×3</option>
+            </select>
+          </div>
+
+          <div class="controls">
+            <button type="button" class="op-btn" id="preset2">Esempio 2×2</button>
+            <button type="button" class="op-btn" id="preset3a">Esempio 3×3 (triang./rango)</button>
+            <button type="button" class="op-btn" id="preset3b">Esempio 3×3 (cubica)</button>
+          </div>
+        </div>
+
+        <div class="mat-wrap">
+          <div class="mat-bracket" id="paramGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="paramRes" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SISTEMI LINEARI 2x2 -->
     <section id="tab-sys" class="tab-content">
       <div class="panel">
-        <p class="desc">Inserisci i coefficienti del sistema lineare 2x2. Il modulo calcola il determinante <code>det(A)</code>, applica la <strong>regola di Cramer</strong> e disegna le due rette sul piano cartesiano.</p>
+        <p class="desc">Inserisci i coefficienti del sistema lineare 2×2. Il modulo calcola il determinante <code>det(A)</code>, applica la <strong>regola di Cramer</strong> e disegna le due rette sul piano cartesiano.</p>
       </div>
 
       <div class="grid-2">
         <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
           <div>
             <div class="eq-row">
-              <span style="color:var(--accent);font-weight:700;">L1:</span>
+              <span style="color:var(--accent);font-weight:700;">L₁:</span>
               <input type="number" id="sa1" value="2" /> <span>x +</span>
               <input type="number" id="sb1" value="1" /> <span>y =</span>
               <input type="number" id="sc1" value="5" />
             </div>
             <div class="eq-row">
-              <span style="color:var(--purple);font-weight:700;">L2:</span>
+              <span style="color:var(--purple);font-weight:700;">L₂:</span>
               <input type="number" id="sa2" value="1" /> <span>x +</span>
               <input type="number" id="sb2" value="-1" /> <span>y =</span>
               <input type="number" id="sc2" value="1" />
@@ -279,6 +322,7 @@
         return n;
       }
 
+      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -288,6 +332,12 @@
         });
       });
 
+      function fmt(v) {
+        if (Math.abs(v) < 1e-9) return '0';
+        return Number.isInteger(v) ? String(v) : v.toFixed(2);
+      }
+
+      // ================= TAB 1: OPERAZIONI =================
       const dimAEl = document.getElementById('dimA');
       const dimBEl = document.getElementById('dimB');
       const gridAEl = document.getElementById('gridA');
@@ -295,28 +345,18 @@
       const matRes = document.getElementById('matRes');
       let curOp = 'add';
 
-      function fmt(v) {
-        if (Math.abs(v) < 1e-9) return '0';
-        return Number.isInteger(v) ? String(v) : v.toFixed(2);
-      }
-
-      function parseDim(s) {
-        return s.split('x').map(Number);
-      }
+      function parseDim(s) { return s.split('x').map(Number); }
 
       function buildGrid(prefix, container, rows, cols, defaults) {
-        container.style.gridTemplateColumns = 'repeat(' + cols + ', 56px)';
+        container.style.gridTemplateColumns = 'repeat(' + cols + ', 64px)';
         container.innerHTML = '';
         for (let i = 0; i < rows; i++) {
           for (let j = 0; j < cols; j++) {
             const inp = document.createElement('input');
             inp.type = 'number';
             inp.id = prefix + '_' + i + '_' + j;
-            if (defaults && defaults[i] && defaults[i][j] !== undefined) {
-              inp.value = defaults[i][j];
-            } else {
-              inp.value = (i === j) ? 1 : ((i + j) % 3);
-            }
+            if (defaults && defaults[i] && defaults[i][j] !== undefined) inp.value = defaults[i][j];
+            else inp.value = (i === j) ? 1 : ((i + j) % 3);
             inp.addEventListener('input', calcMat);
             container.appendChild(inp);
           }
@@ -340,10 +380,7 @@
         return m.map(row => '[ ' + row.map(v => fmt(v).padStart(7)).join(' ') + ' ]').join('\n');
       }
 
-      function det2(m) {
-        return m[0][0] * m[1][1] - m[0][1] * m[1][0];
-      }
-
+      function det2(m) { return m[0][0] * m[1][1] - m[0][1] * m[1][0]; }
       function det3(m) {
         return (
           m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
@@ -388,15 +425,15 @@
         if (curOp === 'add' || curOp === 'sub') {
           if (rA !== rB || cA !== cB) {
             matRes.className = 'result-box err';
-            matRes.textContent = 'Impossibile eseguire A ' + (curOp === 'add' ? '+' : '-') + ' B: A e\' ' + rA + 'x' + cA + ' mentre B e\' ' + rB + 'x' + cB + '.\nLe due matrici devono avere le stesse dimensioni!';
+            matRes.textContent = 'Impossibile eseguire A ' + (curOp === 'add' ? '+' : '−') + ' B: dimensioni diverse (' + rA + '×' + cA + ' vs ' + rB + '×' + cB + ').';
             return;
           }
           const R = A.map((row, i) => row.map((v, j) => curOp === 'add' ? v + B[i][j] : v - B[i][j]));
-          matRes.textContent = 'A ' + (curOp === 'add' ? '+' : '-') + ' B (' + rA + 'x' + cA + ') =\n' + fmtMat(R);
+          matRes.textContent = 'A ' + (curOp === 'add' ? '+' : '−') + ' B (' + rA + '×' + cA + ') =\n' + fmtMat(R);
         } else if (curOp === 'mul') {
           if (cA !== rB) {
             matRes.className = 'result-box err';
-            matRes.textContent = 'Impossibile eseguire A * B: le colonne di A (' + cA + ') devono coincidere con le righe di B (' + rB + ')!\nProva A(3x4) * B(4x3) oppure A(4x3) * B(3x4).';
+            matRes.textContent = 'Impossibile eseguire A · B: colonne di A (' + cA + ') ≠ righe di B (' + rB + ').';
             return;
           }
           const R = Array.from({ length: rA }, (_, i) =>
@@ -406,49 +443,38 @@
               return s;
             })
           );
-          matRes.textContent = 'A(' + rA + 'x' + cA + ') * B(' + rB + 'x' + cB + ') = Risultato (' + rA + 'x' + cB + '):\n' + fmtMat(R);
+          matRes.textContent = 'A(' + rA + '×' + cA + ') · B(' + rB + '×' + cB + ') = Risultato (' + rA + '×' + cB + '):\n' + fmtMat(R);
         } else if (curOp === 'trans') {
           const R = Array.from({ length: cA }, (_, j) => Array.from({ length: rA }, (_, i) => A[i][j]));
-          matRes.textContent = 'A^T (' + cA + 'x' + rA + ', scambio righe e colonne) =\n' + fmtMat(R);
+          matRes.textContent = 'Aᵀ (' + cA + '×' + rA + ') =\n' + fmtMat(R);
         } else if (curOp === 'det') {
           if (rA !== cA) {
             matRes.className = 'result-box err';
-            matRes.textContent = 'Il determinante e\' definito solo per matrici quadrate! Attualmente A e\' ' + rA + 'x' + cA + '.';
+            matRes.textContent = 'Il determinante è definito solo per matrici quadrate!';
             return;
           }
           const d = rA === 2 ? det2(A) : det3(A);
-          matRes.textContent = 'det(A) [' + rA + 'x' + rA + '] = ' + fmt(d) + '\n' +
-            (Math.abs(d) < 1e-9 ? '-> Matrice singolare (non invertibile).' : '-> Matrice invertibile (rango = ' + rA + ').');
+          matRes.textContent = 'det(A) [' + rA + '×' + rA + '] = ' + fmt(d) + '\n' +
+            (Math.abs(d) < 1e-9 ? '→ Matrice singolare (non invertibile).' : '→ Matrice invertibile (rango = ' + rA + ').');
         } else if (curOp === 'inv') {
           if (rA !== cA) {
             matRes.className = 'result-box err';
-            matRes.textContent = 'L\'inversa A^-1 esiste solo per matrici quadrate! Attualmente A e\' ' + rA + 'x' + cA + '.';
+            matRes.textContent = 'L\'inversa A⁻¹ esiste solo per matrici quadrate!';
             return;
           }
           const d = rA === 2 ? det2(A) : det3(A);
           if (Math.abs(d) < 1e-9) {
             matRes.className = 'result-box err';
-            matRes.textContent = 'det(A) = 0 -> La matrice A non e\' invertibile!';
+            matRes.textContent = 'det(A) = 0 → La matrice A non è invertibile!';
             return;
           }
-          const R = rA === 2
-            ? [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]]
-            : inv3(A);
-          matRes.textContent = 'det(A) = ' + fmt(d) + '\nA^-1 (' + rA + 'x' + rA + ') =\n' + fmtMat(R);
+          const R = rA === 2 ? [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]] : inv3(A);
+          matRes.textContent = 'det(A) = ' + fmt(d) + '\nA⁻¹ (' + rA + '×' + rA + ') =\n' + fmtMat(R);
         }
       }
 
-      dimAEl.addEventListener('change', () => {
-        const [r, c] = parseDim(dimAEl.value);
-        buildGrid('A', gridAEl, r, c);
-        calcMat();
-      });
-      dimBEl.addEventListener('change', () => {
-        const [r, c] = parseDim(dimBEl.value);
-        buildGrid('B', gridBEl, r, c);
-        calcMat();
-      });
-
+      dimAEl.addEventListener('change', () => { const [r, c] = parseDim(dimAEl.value); buildGrid('A', gridAEl, r, c); calcMat(); });
+      dimBEl.addEventListener('change', () => { const [r, c] = parseDim(dimBEl.value); buildGrid('B', gridBEl, r, c); calcMat(); });
       document.querySelectorAll('#matOps .op-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('#matOps .op-btn').forEach(b => b.classList.remove('active'));
@@ -457,11 +483,233 @@
           calcMat();
         });
       });
-
       buildGrid('A', gridAEl, 2, 2, [[2, 1], [3, 4]]);
       buildGrid('B', gridBEl, 2, 2, [[1, 0], [-2, 3]]);
       calcMat();
 
+      // ================= TAB 2: MATRICI PARAMETRICHE (k) =================
+      const paramDimEl = document.getElementById('paramDim');
+      const paramGridEl = document.getElementById('paramGrid');
+      const paramResEl = document.getElementById('paramRes');
+
+      // Polinomio come array di coefficienti [c0, c1, c2, c3] = c0 + c1*k + c2*k^2 + c3*k^3
+      function parseLinear(str) {
+        let s = String(str || '0').replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+        if (s === '') return [0, 0];
+        if (!/^[0-9k+\-.]+$/.test(s)) return null;
+        let c0 = 0, c1 = 0;
+        const terms = s.match(/[+\-]?[^+\-]+/g);
+        if (!terms) return null;
+        for (const t of terms) {
+          if (t.includes('k')) {
+            const part = t.replace('k', '');
+            if (part === '' || part === '+') c1 += 1;
+            else if (part === '-') c1 -= 1;
+            else {
+              const num = parseFloat(part);
+              if (Number.isNaN(num)) return null;
+              c1 += num;
+            }
+          } else {
+            const num = parseFloat(t);
+            if (Number.isNaN(num)) return null;
+            c0 += num;
+          }
+        }
+        return [c0, c1];
+      }
+
+      function polyMul(p, q) {
+        const res = new Array(p.length + q.length - 1).fill(0);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) {
+            res[i + j] += p[i] * q[j];
+          }
+        }
+        return res;
+      }
+
+      function polyAdd(p, q, sign = 1) {
+        const n = Math.max(p.length, q.length);
+        const res = new Array(n).fill(0);
+        for (let i = 0; i < n; i++) {
+          res[i] = (p[i] || 0) + sign * (q[i] || 0);
+        }
+        return res;
+      }
+
+      function fmtPoly(p) {
+        const parts = [];
+        for (let d = p.length - 1; d >= 0; d--) {
+          const c = Math.abs(p[d]) < 1e-9 ? 0 : p[d];
+          if (c === 0) continue;
+          const absC = Math.abs(c);
+          const signStr = parts.length === 0 ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ');
+          let term = '';
+          if (d === 0) term = fmt(absC);
+          else {
+            const coeffStr = Math.abs(absC - 1) < 1e-9 ? '' : fmt(absC);
+            term = coeffStr + (d === 1 ? 'k' : (d === 2 ? 'k²' : 'k³'));
+          }
+          parts.push(signStr + term);
+        }
+        return parts.length ? parts.join('') : '0';
+      }
+
+      function evalPoly(p, k) {
+        let s = 0;
+        for (let i = 0; i < p.length; i++) s += p[i] * Math.pow(k, i);
+        return s;
+      }
+
+      function matrixRank(mat) {
+        const m = mat.map(r => r.slice());
+        const rows = m.length, cols = m[0].length;
+        let rank = 0;
+        for (let c = 0; c < cols && rank < rows; c++) {
+          let pivot = -1;
+          for (let r = rank; r < rows; r++) {
+            if (Math.abs(m[r][c]) > 1e-7) { pivot = r; break; }
+          }
+          if (pivot === -1) continue;
+          const tmp = m[rank]; m[rank] = m[pivot]; m[pivot] = tmp;
+          const div = m[rank][c];
+          for (let j = c; j < cols; j++) m[rank][j] /= div;
+          for (let r = 0; r < rows; r++) {
+            if (r === rank) continue;
+            const factor = m[r][c];
+            for (let j = c; j < cols; j++) m[r][j] -= factor * m[rank][j];
+          }
+          rank++;
+        }
+        return rank;
+      }
+
+      function findRealRoots(p) {
+        const deg = (() => {
+          for (let i = p.length - 1; i >= 0; i--) if (Math.abs(p[i]) > 1e-9) return i;
+          return 0;
+        })();
+        if (deg === 0) return [];
+        if (deg === 1) return [-p[0] / p[1]];
+        if (deg === 2) {
+          const a = p[2], b = p[1], c = p[0];
+          const D = b * b - 4 * a * c;
+          if (D < -1e-9) return [];
+          if (Math.abs(D) <= 1e-9) return [-b / (2 * a)];
+          const sq = Math.sqrt(D);
+          return [(-b - sq) / (2 * a), (-b + sq) / (2 * a)].sort((x, y) => x - y);
+        }
+        // Grado 3: scansione numerica + bisezione fine su [-25, 25]
+        const roots = [];
+        const addRoot = r => {
+          if (!roots.some(x => Math.abs(x - r) < 1e-3)) roots.push(r);
+        };
+        for (let k = -25; k <= 25; k += 0.25) {
+          const y1 = evalPoly(p, k);
+          if (Math.abs(y1) < 1e-7) { addRoot(k); continue; }
+          const y2 = evalPoly(p, k + 0.25);
+          if (y1 * y2 < 0) {
+            let lo = k, hi = k + 0.25;
+            for (let it = 0; it < 36; it++) {
+              const mid = (lo + hi) / 2;
+              if (evalPoly(p, lo) * evalPoly(p, mid) <= 0) hi = mid;
+              else lo = mid;
+            }
+            addRoot((lo + hi) / 2);
+          }
+        }
+        // Controllo radici intere esatte
+        for (let k = -20; k <= 20; k++) {
+          if (Math.abs(evalPoly(p, k)) < 1e-7) addRoot(k);
+        }
+        return roots.sort((x, y) => x - y);
+      }
+
+      function buildParamGrid(n, defaults) {
+        paramDimEl.value = String(n);
+        paramGridEl.style.gridTemplateColumns = 'repeat(' + n + ', 78px)';
+        paramGridEl.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) {
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'param-inp';
+            inp.id = 'P_' + i + '_' + j;
+            inp.value = (defaults && defaults[i] && defaults[i][j] !== undefined) ? defaults[i][j] : (i === j ? 'k' : '1');
+            inp.addEventListener('input', calcParam);
+            paramGridEl.appendChild(inp);
+          }
+        }
+        calcParam();
+      }
+
+      function calcParam() {
+        const n = parseInt(paramDimEl.value, 10);
+        const P = [];
+        for (let i = 0; i < n; i++) {
+          const row = [];
+          for (let j = 0; j < n; j++) {
+            const raw = document.getElementById('P_' + i + '_' + j).value;
+            const lin = parseLinear(raw);
+            if (!lin) {
+              paramResEl.className = 'result-box err';
+              paramResEl.textContent = 'Espressione non valida in riga ' + (i + 1) + ', colonna ' + (j + 1) + ': "' + raw + '".\nUsa numeri o forme lineari come: k, -k, 2k, k+1, 3-k.';
+              return;
+            }
+            row.push(lin);
+          }
+          P.push(row);
+        }
+
+        let detPoly;
+        if (n === 2) {
+          detPoly = polyAdd(polyMul(P[0][0], P[1][1]), polyMul(P[0][1], P[1][0]), -1);
+        } else {
+          const t1 = polyMul(P[0][0], polyAdd(polyMul(P[1][1], P[2][2]), polyMul(P[1][2], P[2][1]), -1));
+          const t2 = polyMul(P[0][1], polyAdd(polyMul(P[1][0], P[2][2]), polyMul(P[1][2], P[2][0]), -1));
+          const t3 = polyMul(P[0][2], polyAdd(polyMul(P[1][0], P[2][1]), polyMul(P[1][1], P[2][0]), -1));
+          detPoly = polyAdd(polyAdd(t1, t2, -1), t3, 1);
+        }
+
+        const isZeroPoly = detPoly.every(c => Math.abs(c) < 1e-9);
+        const isConstNonZero = !isZeroPoly && detPoly.slice(1).every(c => Math.abs(c) < 1e-9);
+        paramResEl.className = 'result-box';
+
+        let out = 'det(A(k)) = ' + fmtPoly(detPoly) + '\n\n';
+        if (isZeroPoly) {
+          out += '→ det(A) = 0 per OGNI valore di k ∈ ℝ.\n→ La matrice non è mai invertibile (rango < ' + n + ').';
+        } else if (isConstNonZero) {
+          out += '→ det(A) = ' + fmt(detPoly[0]) + ' ≠ 0 per OGNI k ∈ ℝ.\n→ La matrice è SEMPRE invertibile (rango = ' + n + ').';
+        } else {
+          const roots = findRealRoots(detPoly);
+          if (roots.length === 0) {
+            out += '→ Nessuna radice reale: det(A) ≠ 0 per ogni k ∈ ℝ.\n→ La matrice è sempre invertibile (rango = ' + n + ').';
+          } else {
+            out += 'Valori critici (dove det(A) = 0): k ∈ { ' + roots.map(fmt).join(', ') + ' }\n\n';
+            out += '• Per k ≠ ' + roots.map(fmt).join(', ') + ':\n  det(A) ≠ 0 → A è INVERTIBILE, rango(A) = ' + n + '.\n\n';
+            for (const r of roots) {
+              const numMat = P.map(row => row.map(lin => lin[0] + lin[1] * r));
+              const rk = matrixRank(numMat);
+              out += '• Per k = ' + fmt(r) + ':\n  det(A) = 0 → A è SINGOLARE, rango(A) = ' + rk + '.\n';
+            }
+          }
+        }
+        paramResEl.textContent = out;
+      }
+
+      paramDimEl.addEventListener('change', () => {
+        const n = parseInt(paramDimEl.value, 10);
+        if (n === 2) buildParamGrid(2, [['k', '2'], ['2', 'k']]);
+        else buildParamGrid(3, [['k', '1', '1'], ['1', 'k', '1'], ['1', '1', 'k']]);
+      });
+      document.getElementById('preset2').addEventListener('click', () => buildParamGrid(2, [['k', '2'], ['2', 'k']]));
+      document.getElementById('preset3a').addEventListener('click', () => buildParamGrid(3, [['k', '1', '0'], ['0', 'k-2', '3'], ['0', '0', 'k+1']]));
+      document.getElementById('preset3b').addEventListener('click', () => buildParamGrid(3, [['k', '1', '1'], ['1', 'k', '1'], ['1', '1', 'k']]));
+
+      buildParamGrid(3, [['k', '1', '1'], ['1', 'k', '1'], ['1', '1', 'k']]);
+
+      // ================= TAB 3: SISTEMI LINEARI 2x2 =================
       const sysSvg = document.getElementById('sysSvg');
       const sysStatus = document.getElementById('sysStatus');
       const sysRes = document.getElementById('sysRes');
@@ -484,14 +732,14 @@
           ix = Dx / D;
           iy = Dy / D;
           sysStatus.innerHTML = '<span class="badge ok">Sistema Determinato (1 soluzione)</span>';
-          sysRes.textContent = 'det(A) = ' + fmt(D) + '\nDx = ' + fmt(Dx) + ',  Dy = ' + fmt(Dy) + '\n\nx = ' + fmt(ix) + '\ny = ' + fmt(iy);
+          sysRes.textContent = 'det(A) = ' + fmt(D) + '\nΔx = ' + fmt(Dx) + ',  Δy = ' + fmt(Dy) + '\n\nx = ' + fmt(ix) + '\ny = ' + fmt(iy);
         } else if (Math.abs(Dx) < 1e-9 && Math.abs(Dy) < 1e-9) {
-          sysStatus.innerHTML = '<span class="badge warn">Sistema Indeterminato (inf. soluzioni)</span>';
-          sysRes.textContent = 'det(A) = 0, Dx = 0, Dy = 0\n-> Le due rette sono coincidenti.';
+          sysStatus.innerHTML = '<span class="badge warn">Sistema Indeterminato (∞ soluzioni)</span>';
+          sysRes.textContent = 'det(A) = 0, Δx = 0, Δy = 0\n→ Le due rette sono coincidenti.';
         } else {
           sysStatus.innerHTML = '<span class="badge err">Sistema Impossibile (0 soluzioni)</span>';
           sysRes.className = 'result-box err';
-          sysRes.textContent = 'det(A) = 0, ma Dx = ' + fmt(Dx) + ' e Dy = ' + fmt(Dy) + '\n-> Le due rette sono parallele distinte.';
+          sysRes.textContent = 'det(A) = 0, ma Δx = ' + fmt(Dx) + ' e Δy = ' + fmt(Dy) + '\n→ Le due rette sono parallele distinte.';
         }
 
         const W = 420, H = 310, minC = -6, maxC = 6;
@@ -528,11 +776,7 @@
       });
       calcSys();
     } catch (err) {
-      const box = document.getElementById('matRes');
-      if (box) {
-        box.className = 'result-box err';
-        box.textContent = 'Errore JS: ' + err.message;
-      }
+      document.body.innerHTML = '<div style="color:#fecaca;padding:2rem;font-family:monospace;">Errore JS: ' + err.message + '</div>';
     }
   </script>
 </body>
